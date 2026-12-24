@@ -1,0 +1,97 @@
+[
+ {
+  "id": "mcu_basics",
+  "title": "How a microcontroller works",
+  "level": 3,
+  "pages": [
+   "# The board\nA microcontroller is a computer in one chip. It executes your program and connects it to the outside world through pins.\n\nAn Arduino program has two parts:\n- **setup()** runs once after the start.\n- **loop()** runs again and again.\n\nThe program is **compiled** first, then **uploaded** to the board. It stays there without the computer.",
+   "# Digital outputs\n```\npinMode(13, OUTPUT);\ndigitalWrite(13, HIGH);\n```\nThe pin now carries 5 V on the Uno and 3.3 V on the ESP32. It delivers about 20 mA, enough for an LED with a resistor. Motors, relays and lamps need a transistor or a module.",
+   "# Digital inputs\nAn open input picks up random levels. A **pull-up** resistor defines the level at rest:\n```\npinMode(2, INPUT_PULLUP);\nif (digitalRead(2) == LOW) {\n  // button is pressed\n}\n```\nThe button lies between pin and GND. Pressed means LOW."
+  ],
+  "quiz": [
+   {
+    "q": "How often does setup() run?",
+    "options": [
+     "Once after every start",
+     "Continuously",
+     "Only at the first upload"
+    ],
+    "answer": 0,
+    "why": "After a reset setup() runs once, then loop() starts."
+   },
+   {
+    "q": "What does digitalRead() return with INPUT_PULLUP and a pressed button to GND?",
+    "options": [
+     "HIGH",
+     "LOW",
+     "A random value"
+    ],
+    "answer": 1,
+    "why": "The button pulls the pin to ground."
+   }
+  ]
+ },
+ {
+  "id": "analog_pwm",
+  "title": "Analog inputs and PWM",
+  "level": 3,
+  "pages": [
+   "# Measuring voltages\nanalogRead() converts a voltage into a number.\n\n| Board | Range | Number |\n|---|---|---|\n| Uno, Mega | 0 to 5 V | 0 to 1023 |\n| ESP32 | 0 to 3.3 V | 0 to 4095 |\n\nBack to the voltage on the Uno: `float u = raw * 5.0 / 1023.0;`\n\n> With integer numbers the division `raw * 5 / 1023` loses the decimal places.",
+   "# PWM\nA digital pin only knows on and off. PWM switches it quickly and changes the share of the on-time, the **duty cycle**.\n\nanalogWrite(9, 128) gives about 50 %. An LED looks half as bright, and a motor runs more slowly. On the oscilloscope you still see a rectangle between 0 and 5 V.\n\nOn the Uno only the pins 3, 5, 6, 9, 10 and 11 can do this.",
+   "# Without delay()\ndelay() stops the program. If several things have to happen at the same time, compare times instead:\n```\nif (millis() - last >= 1000) {\n  last = millis();\n  // once per second\n}\n```\nDeclare last as **unsigned long**. An int overflows after 32 seconds on the Uno."
+  ],
+  "quiz": [
+   {
+    "q": "Which value does analogRead() of the Uno deliver at 2.5 V?",
+    "options": [
+     "About 250",
+     "About 512",
+     "About 1023"
+    ],
+    "answer": 1,
+    "why": "Half of the range is half of 1023."
+   },
+   {
+    "q": "Which pin of the Uno cannot generate PWM?",
+    "options": [
+     "9",
+     "10",
+     "13"
+    ],
+    "answer": 2,
+    "why": "PWM is available on 3, 5, 6, 9, 10 and 11."
+   }
+  ]
+ },
+ {
+  "id": "sensors",
+  "title": "Sensors",
+  "level": 3,
+  "pages": [
+   "# Types of sensors\n- **Resistive** (LDR): needs a voltage divider and an analog input.\n- **Analog modules** (soil moisture, gas): deliver a voltage.\n- **Digital modules** (PIR, IR, Hall): deliver HIGH or LOW.\n- **Data sensors** (DHT22, RFID): send numbers through a protocol and need a library.",
+   "# Accuracy and limits\n| Sensor | Range | Accuracy |\n|---|---|---|\n| DHT11 | 0 to 50 °C | ±2 °C |\n| DHT22 | -40 to 80 °C | ±0.5 °C |\n| HC-SR04 | 2 to 400 cm | about 0.3 cm |\n\nThe DHT22 delivers a new value only every 2 s. Faster queries return the old value.\n\nAlways check for errors: `if (isnan(t))` recognises a missing sensor."
+  ],
+  "quiz": [
+   {
+    "q": "How is an LDR connected to an analog input?",
+    "options": [
+     "Directly between 5 V and the pin",
+     "In a voltage divider",
+     "Through an LED"
+    ],
+    "answer": 1,
+    "why": "Only the divider turns the resistance into a voltage."
+   },
+   {
+    "q": "readTemperature() returns NaN. What does that mean?",
+    "options": [
+     "0 °C",
+     "The sensor does not answer",
+     "The value is too high"
+    ],
+    "answer": 1,
+    "why": "NaN means not a number: no valid data were received."
+   }
+  ]
+ }
+]

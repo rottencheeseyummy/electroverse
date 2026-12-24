@@ -1,0 +1,76 @@
+[
+ {
+  "id": "diode_transistor",
+  "title": "Diodes and transistors",
+  "level": 2,
+  "pages": [
+   "# Diode\nA diode conducts from anode to cathode. A silicon diode needs about 0.7 V, a red LED about 1.9 V, a blue one about 3 V. In the opposite direction it blocks.\n\n- **Rectifier:** AC becomes DC.\n- **Flyback diode:** takes over the current of a coil when it is switched off.\n- **Zener diode:** conducts in reverse direction at a defined voltage and limits it.",
+   "# Transistor as a switch\nIn an NPN transistor a small current from base to emitter controls a large current from collector to emitter.\n\n- Load between plus and collector, emitter to ground\n- Base resistor: RB = (U - 0.7 V) / IB\n- For safe switching choose IB about 1/20 of the load current. The transistor is then **saturated**, and only about 0.1 to 0.2 V remain across it.",
+   "# MOSFET\nAn N-channel MOSFET is controlled by the gate **voltage** and needs no permanent control current.\n\n- Gate below the threshold voltage: off\n- Gate well above: on, with a small resistance RDS(on)\n- A 10 kΩ resistor from gate to ground keeps it off when the control signal is missing."
+  ],
+  "quiz": [
+   {
+    "q": "What is the voltage between base and emitter of a conducting NPN transistor?",
+    "options": [
+     "0.2 V",
+     "0.7 V",
+     "5 V"
+    ],
+    "answer": 1,
+    "why": "The base-emitter path behaves like a silicon diode."
+   },
+   {
+    "q": "Why does a relay coil need a flyback diode?",
+    "options": [
+     "It limits the coil current",
+     "It absorbs the voltage spike at switch-off",
+     "It makes the relay faster"
+    ],
+    "answer": 1,
+    "why": "The current of a coil cannot stop suddenly. Without a path it produces a high voltage."
+   }
+  ]
+ },
+ {
+  "id": "capacitor_supply",
+  "title": "Capacitors and stable supplies",
+  "level": 2,
+  "pages": [
+   "# Capacitor\nA capacitor stores charge. Through a resistor it charges with the time constant **τ = R · C**.\n\n- After 1 τ: 63 %\n- After 5 τ: over 99 %\n\nExample: 10 kΩ and 100 µF give τ = 1 s.\n\nElectrolytic capacitors have a polarity. Reversed or above their rated voltage they are destroyed.",
+   "# From AC to a stable DC voltage\n1. **Rectifier:** only one direction passes.\n2. **Smoothing capacitor:** bridges the gaps. Ripple ΔU ≈ I / (f · C).\n3. **Regulator:** keeps the output constant.\n\nThe 7805 needs at least 7 V at its input for 5 V at the output. The difference becomes heat: P = (UIN - UOUT) · I.",
+   "# Looking at signals\nThe oscilloscope shows the voltage over time. Read the peak-to-peak value from the vertical divisions and the period T from the horizontal ones. The frequency is **f = 1 / T**.\n\n20 ms per period means 50 Hz."
+  ],
+  "quiz": [
+   {
+    "q": "A 7805 is fed with 12 V and delivers 0.5 A. What is its power loss?",
+    "options": [
+     "2.5 W",
+     "3.5 W",
+     "6 W"
+    ],
+    "answer": 1,
+    "why": "(12 V - 5 V) · 0.5 A = 3.5 W."
+   },
+   {
+    "q": "What charge does a capacitor reach after one time constant?",
+    "options": [
+     "50 %",
+     "63 %",
+     "99 %"
+    ],
+    "answer": 1,
+    "why": "1 - 1/e = 0.63."
+   },
+   {
+    "q": "The period of a signal is 5 ms. What is the frequency?",
+    "options": [
+     "20 Hz",
+     "200 Hz",
+     "500 Hz"
+    ],
+    "answer": 1,
+    "why": "f = 1 / 0.005 s = 200 Hz."
+   }
+  ]
+ }
+]

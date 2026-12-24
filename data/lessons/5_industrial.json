@@ -1,0 +1,76 @@
+[
+ {
+  "id": "contactors",
+  "title": "Contactors and motor starters",
+  "level": 5,
+  "pages": [
+   "# Two circuits\nThe **power circuit** carries the motor current at 400 V: breaker, contactor, overload relay, motor.\n\nThe **control circuit** works with 24 V: buttons, auxiliary contacts, coil.\n\n| Marking | Meaning |\n|---|---|\n| 1-2, 3-4, 5-6 | main contacts |\n| A1, A2 | coil |\n| 13-14 | normally open auxiliary contact |\n| 21-22 | normally closed auxiliary contact |\n| 95-96 | trip contact of the overload relay (NC) |",
+   "# Seal-in\nThe START button only gives an impulse. The auxiliary contact 13-14 of the contactor lies parallel to it and keeps the coil energised. This is called a **seal-in** or latching circuit.\n\nSTOP, overload contact and emergency stop are NC contacts in series. Every interruption drops the contactor.",
+   "# Protection\n- **Circuit breaker:** short circuit and overload of the wires\n- **Overload relay:** protects the motor, set to its rated current\n- **Interlock:** the NC contact of one contactor blocks the other one\n- **Emergency stop:** latches, and releasing it must not start the machine\n\n> The panel in the workshop is a simulation. Real three-phase systems may only be worked on by qualified electricians."
+  ],
+  "quiz": [
+   {
+    "q": "What does contact 13-14 parallel to the START button do?",
+    "options": [
+     "It protects the motor",
+     "It keeps the coil energised",
+     "It reverses the direction"
+    ],
+    "answer": 1,
+    "why": "This is the seal-in contact."
+   },
+   {
+    "q": "To which value is the overload relay set?",
+    "options": [
+     "Starting current",
+     "Rated current of the motor",
+     "Rating of the breaker"
+    ],
+    "answer": 1,
+    "why": "It has to notice a permanent overload of the motor."
+   },
+   {
+    "q": "Why are STOP buttons NC contacts?",
+    "options": [
+     "They are cheaper",
+     "A broken wire then stops the machine",
+     "They switch faster"
+    ],
+    "answer": 1,
+    "why": "This is the fail-safe principle."
+   }
+  ]
+ },
+ {
+  "id": "plc",
+  "title": "PLC and ladder logic",
+  "level": 5,
+  "pages": [
+   "# From wiring to program\nA PLC reads its inputs, solves the program and sets its outputs, again and again. Changes are made in the program instead of the wiring.\n\nLadder logic looks like a circuit diagram: contacts on the left, the coil on the right. Power flows from the left rail to the right.",
+   "# Start and stop\nRung: ( I0 parallel to Q0 ) – I1 – I2 – coil Q0\n\n- I0: START button (NO)\n- Q0 parallel: seal-in\n- I1: STOP (NC contact, delivers 1 at rest, therefore a NO instruction)\n- I2: emergency stop (as STOP)\n\nThe emergency stop also interrupts the supply of the outputs with a second contact. The program alone is not enough.",
+   "# Timers and counters\n- **TON:** the T bit becomes 1 when the rung has been active for the preset time.\n- **TOF:** the T bit stays 1 for the preset time after switching off.\n- **CTU:** counts rising edges. The C bit becomes 1 from the preset value on.\n- **RES:** resets timers and counters.\n\nUse internal relays (M0 to M63) to divide a task into clear steps."
+  ],
+  "quiz": [
+   {
+    "q": "A STOP button with an NC contact is wired to I1. Which instruction belongs in the rung?",
+    "options": [
+     "NC",
+     "NO",
+     "SET"
+    ],
+    "answer": 1,
+    "why": "At rest I1 is 1, and the NO instruction lets the power through."
+   },
+   {
+    "q": "What does a counter count?",
+    "options": [
+     "The time of the active rung",
+     "Changes from 0 to 1",
+     "Every scan"
+    ],
+    "answer": 1,
+    "why": "It reacts to rising edges."
+   }
+  ]
+ }
+]

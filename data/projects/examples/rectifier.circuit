@@ -1,0 +1,102 @@
+{
+ "format": "electroverse-circuit",
+ "version": 1,
+ "circuit": {
+  "name": "Half-wave rectifier",
+  "components": [
+   {
+    "type": "function_generator",
+    "id": "FG1",
+    "params": {
+     "wave": "sine",
+     "freq": 50.0,
+     "vpp": 10.0,
+     "offset": 0.0
+    },
+    "state": {
+     "output": true
+    },
+    "placement": {},
+    "sch": {
+     "x": -320,
+     "y": 0,
+     "rot": 0
+    }
+   },
+   {
+    "type": "diode",
+    "id": "D1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -80,
+     "y": -80,
+     "rot": 0
+    }
+   },
+   {
+    "type": "capacitor_electrolytic",
+    "id": "C1",
+    "params": {
+     "uf": 100.0,
+     "vmax": 25.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 80,
+     "y": 20,
+     "rot": 1
+    }
+   },
+   {
+    "type": "resistor",
+    "id": "R1",
+    "params": {
+     "ohms": 10000.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 220,
+     "y": 20,
+     "rot": 1
+    }
+   }
+  ],
+  "connections": [
+   {
+    "a": "FG1.OUT",
+    "b": "D1.A",
+    "color": "yellow",
+    "kind": "wire"
+   },
+   {
+    "a": "D1.K",
+    "b": "C1.+",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "C1.-",
+    "b": "FG1.GND",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "D1.K",
+    "b": "R1.1",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "R1.2",
+    "b": "FG1.GND",
+    "color": "black",
+    "kind": "wire"
+   }
+  ]
+ },
+ "env": {}
+}

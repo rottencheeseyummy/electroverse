@@ -1,0 +1,134 @@
+{
+ "format": "electroverse-circuit",
+ "version": 1,
+ "circuit": {
+  "name": "LED with transistor",
+  "components": [
+   {
+    "type": "bench_psu",
+    "id": "PS1",
+    "params": {},
+    "state": {
+     "volts": 5.0,
+     "limit": 0.2,
+     "output": true
+    },
+    "placement": {},
+    "sch": {
+     "x": -300,
+     "y": 0,
+     "rot": 0
+    }
+   },
+   {
+    "type": "resistor",
+    "id": "R1",
+    "params": {
+     "ohms": 220.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 0,
+     "y": -140,
+     "rot": 0
+    }
+   },
+   {
+    "type": "led",
+    "id": "D1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 160,
+     "y": -140,
+     "rot": 0
+    }
+   },
+   {
+    "type": "npn",
+    "id": "Q1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 260,
+     "y": 20,
+     "rot": 0
+    }
+   },
+   {
+    "type": "push_button",
+    "id": "S1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -60,
+     "y": 60,
+     "rot": 0
+    }
+   },
+   {
+    "type": "resistor",
+    "id": "R2",
+    "params": {
+     "ohms": 4700.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 100,
+     "y": 20,
+     "rot": 0
+    }
+   }
+  ],
+  "connections": [
+   {
+    "a": "PS1.+",
+    "b": "R1.1",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "R1.2",
+    "b": "D1.A",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "D1.K",
+    "b": "Q1.C",
+    "color": "blue",
+    "kind": "wire"
+   },
+   {
+    "a": "Q1.E",
+    "b": "PS1.-",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "PS1.+",
+    "b": "S1.A1",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "S1.B1",
+    "b": "R2.1",
+    "color": "yellow",
+    "kind": "wire"
+   },
+   {
+    "a": "R2.2",
+    "b": "Q1.B",
+    "color": "yellow",
+    "kind": "wire"
+   }
+  ]
+ },
+ "env": {}
+}

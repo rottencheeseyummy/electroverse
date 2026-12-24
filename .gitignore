@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# Exported builds (published under Releases)
+build/*
+!build/.gdignore
+
+# Python, Blender, system
+__pycache__/
+*.pyc
+*.blend[0-9]*
+Thumbs.db
+.DS_Store

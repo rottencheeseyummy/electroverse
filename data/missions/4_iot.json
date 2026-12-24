@@ -1,0 +1,567 @@
+[
+ {
+  "id": "l4_environment",
+  "title": "Environmental monitoring",
+  "level": 4,
+  "kind": "graded",
+  "bench": "iot_a",
+  "context": "Cold stores, server rooms and laboratories have to record their climate. The sensor node publishes, and any number of subscribers can listen.",
+  "objective": "Read a DHT22 with an ESP32 and publish temperature and humidity by MQTT to lab/climate/temperature and lab/climate/humidity. Show the temperature as a graph in the IoT Dashboard.",
+  "needs": {
+   "esp32": 1,
+   "dht22": 1
+  },
+  "expected": "The graph follows the temperature. Warm the sensor with the heat gun to see it react.",
+  "hints": [
+   "Wi-Fi: ELECTRO-LAB, password electro2026. Broker: broker.local or 192.168.10.10, port 1883.",
+   "The example 09_temperature_mqtt.ino is a good start. Change the topic and add the humidity.",
+   "Dashboard: Add widget, type Graph, topic lab/climate/temperature."
+  ],
+  "xp": 220,
+  "credits": 90,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "Temperature is published regularly",
+    "expr": "published('lab/climate/temperature', 20.0) >= 3"
+   },
+   {
+    "text": "Humidity is published regularly",
+    "expr": "published('lab/climate/humidity', 20.0) >= 3"
+   },
+   {
+    "text": "The published temperature matches the sensor (±1.5 °C)",
+    "expr": "absf(payload('lab/climate/temperature') - env('temperature')) <= 1.5"
+   },
+   {
+    "text": "The dashboard shows the temperature",
+    "expr": "dashboard_shows('lab/climate/temperature')"
+   }
+  ],
+  "quality": [
+   {
+    "text": "At most one message per second and topic",
+    "expr": "published('lab/climate/temperature', 20.0) <= 22",
+    "weight": 15,
+    "why": "The DHT22 has a new value only every two seconds. More messages only load the network."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The node does not know who is listening. The broker passes each message to all clients whose subscription matches the topic. This decoupling makes MQTT systems easy to extend."
+ },
+ {
+  "id": "l4_light",
+  "title": "Smart lighting",
+  "level": 4,
+  "kind": "graded",
+  "bench": "iot_a",
+  "context": "The lamp is switched by a relay, the relay by the ESP32 and the ESP32 by messages. The state goes back, so that every operator panel shows the truth.",
+  "objective": "Switch the 12 V lamp from the IoT Dashboard: ON and OFF to home/lamp/set. The ESP32 reports the state to home/lamp/state.",
+  "needs": {
+   "esp32": 1,
+   "relay_module": 1,
+   "lamp": 1,
+   "bench_psu": 1
+  },
+  "expected": "The switch in the dashboard operates the lamp.",
+  "hints": [
+   "Relay module: VCC to VIN (5 V), GND to GND, IN to an output pin.",
+   "The input of the module is active LOW.",
+   "Lamp circuit: supply + → COM, NO → lamp → supply -.",
+   "Dashboard: widget type Switch with the topic home/lamp/set."
+  ],
+  "xp": 240,
+  "credits": 100,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "The dashboard sent a command",
+    "expr": "commands('home/lamp/set', 300.0) >= 1",
+    "latch": true
+   },
+   {
+    "text": "Lamp on after ON",
+    "expr": "payload_text('home/lamp/set') == 'ON' and lit('lamp', 0.4) >= 1",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Lamp off after OFF",
+    "expr": "payload_text('home/lamp/set') == 'OFF' and lit('lamp', 0.05) == 0",
+    "after": 2,
+    "latch": true
+   },
+   {
+    "text": "The state is reported",
+    "expr": "payload_text('home/lamp/state') == payload_text('home/lamp/set')",
+    "after": 3
+   }
+  ],
+  "quality": [
+   {
+    "text": "Lamp switched by the relay contact",
+    "expr": "connected('relay_module', 'NO', 'lamp', '1') or connected('relay_module', 'NO', 'lamp', '2') or connected('relay_module', 'COM', 'lamp', '1') or connected('relay_module', 'COM', 'lamp', '2')",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "Command and state are two different topics. The dashboard sends a wish, the device answers with a fact. If the message gets lost, both differ and the fault becomes visible."
+ },
+ {
+  "id": "l4_door",
+  "title": "Smart door",
+  "level": 4,
+  "kind": "graded",
+  "bench": "iot_b",
+  "context": "An access system checks an identity, decides, acts and keeps a record.",
+  "objective": "Open the door latch (servo to at least 80 degrees) only for a valid RFID card, close it again after a few seconds, and publish every access to home/door/log.",
+  "needs": {
+   "esp32": 1,
+   "rfid_rc522": 1,
+   "servo": 1
+  },
+  "expected": "Card on the reader: the latch opens. Card away: it closes again.",
+  "hints": [
+   "The RC522 works with 3.3 V. 5 V would destroy it.",
+   "SPI: SCK IO18, MISO IO19, MOSI IO23, SDA IO5, RST IO27.",
+   "The servo needs the 5 V of the VIN pin.",
+   "Place the RFID card object on the reader."
+  ],
+  "xp": 260,
+  "credits": 110,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "Latch closed without a card",
+    "expr": "not card_present() and servo_angle() >= 0.0 and servo_angle() < 15.0",
+    "latch": true
+   },
+   {
+    "text": "Card opens the latch",
+    "expr": "card_present() and servo_angle() >= 80.0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "The access is logged",
+    "expr": "published('home/door/log', 300.0) >= 1",
+    "after": 2,
+    "latch": true
+   },
+   {
+    "text": "Latch closes again",
+    "expr": "not card_present() and servo_angle() < 15.0",
+    "after": 2,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "Reader supplied with 3.3 V",
+    "expr": "pin_v('rfid_rc522', '3V3', 'GND') > 3.0 and pin_v('rfid_rc522', '3V3', 'GND') < 3.6",
+    "weight": 15,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The card has no battery. The field of the reader supplies it, and it answers with its number. A number alone can be copied, so real systems add encryption."
+ },
+ {
+  "id": "l4_plant",
+  "title": "Automatic plant watering",
+  "level": 4,
+  "kind": "graded",
+  "bench": "iot_b",
+  "context": "A control loop measures, compares and acts. Two thresholds keep the pump from switching on and off all the time.",
+  "objective": "Water the plant automatically: pump on below 30 % soil moisture, off above 50 %. Publish the moisture to garden/soil.",
+  "needs": {
+   "esp32": 1,
+   "soil_moisture": 1,
+   "relay_module": 1,
+   "water_pump": 1,
+   "bench_psu": 1
+  },
+  "expected": "The pump starts in dry soil and stops by itself.",
+  "hints": [
+   "The sensor delivers 2.8 V in dry and 1.2 V in wet soil. It belongs to an ADC1 pin such as IO34.",
+   "The pump needs its own 6 V supply through the relay contact.",
+   "Keep the state in a variable. Change it only when a threshold is passed."
+  ],
+  "xp": 260,
+  "credits": 110,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "Pump runs in dry soil",
+    "expr": "env('soil') < 30.0 and rpm('water_pump') > 200.0",
+    "latch": true
+   },
+   {
+    "text": "Moisture reached 50 % and the pump stopped",
+    "expr": "env('soil') >= 46.0 and rpm('water_pump') < 50.0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Moisture is published",
+    "expr": "published('garden/soil', 30.0) >= 5"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Pump stays off between the thresholds",
+    "expr": "env('soil') > 30.0 and rpm('water_pump') < 50.0",
+    "weight": 15,
+    "why": "This is the hysteresis."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The difference between both thresholds is called hysteresis. Without it, sensor noise near a single threshold would switch the relay many times per second."
+ },
+ {
+  "id": "l4_motion",
+  "title": "Motion security",
+  "level": 4,
+  "kind": "graded",
+  "bench": "iot_a",
+  "context": "An alarm system must report locally and remotely.",
+  "objective": "A PIR sensor triggers a buzzer and publishes ALARM to security/motion. When the room is quiet again, it publishes CLEAR.",
+  "needs": {
+   "esp32": 1,
+   "pir": 1,
+   "buzzer": 1,
+   "breadboard": 1
+  },
+  "expected": "Movement in front of the sensor: buzzer and message. After the hold time: silence.",
+  "hints": [
+   "The PIR module needs 5 V, its output delivers 3.3 V.",
+   "The detection zone is in front of the bench. Walk through it or use the environment tab.",
+   "Publish only when the state changes."
+  ],
+  "xp": 220,
+  "credits": 90,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "Movement triggers buzzer and message",
+    "expr": "env('motion') > 0.5 and buzzing() and payload_text('security/motion') == 'ALARM'",
+    "latch": true
+   },
+   {
+    "text": "Quiet again: buzzer off and CLEAR",
+    "expr": "env('motion') < 0.5 and not buzzing() and payload_text('security/motion') == 'CLEAR'",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "Messages only when the state changes",
+    "expr": "published('security/motion', 30.0) <= 6",
+    "weight": 15,
+    "why": "A message in every loop pass floods the broker."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "A PIR sensor compares the heat radiation of two zones. Only a change is detected. A person who does not move becomes invisible."
+ },
+ {
+  "id": "l4_wiring",
+  "title": "Lighting circuit (virtual 230 V)",
+  "level": 4,
+  "kind": "graded",
+  "bench": "install_a",
+  "context": "House installation follows fixed rules: the breaker protects the cable, the switch interrupts the line conductor and never the neutral. This wall is a simulation. Real mains work is reserved for qualified electricians.",
+  "objective": "Wire a lamp circuit: single-phase supply, circuit breaker, switch, lamp.",
+  "needs": {
+   "supply_1ph": 1,
+   "mcb1": 1,
+   "wall_switch": 1,
+   "lamp_230": 1
+  },
+  "expected": "The switch turns the lamp on and off.",
+  "hints": [
+   "L → breaker → switch → lamp → N.",
+   "The breaker and the supply have to be switched on.",
+   "The neutral conductor goes straight to the lamp."
+  ],
+  "xp": 160,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "Neutral goes directly to the lamp",
+    "expr": "connected('supply_1ph', 'N', 'lamp_230', '1') or connected('supply_1ph', 'N', 'lamp_230', '2')"
+   },
+   {
+    "text": "The breaker protects the circuit",
+    "expr": "(connected('supply_1ph', 'L', 'mcb1', '1') or connected('supply_1ph', 'L', 'mcb1', '2')) and not connected('supply_1ph', 'L', 'wall_switch', '1') and not connected('supply_1ph', 'L', 'wall_switch', '2')"
+   },
+   {
+    "text": "Lamp on",
+    "expr": "lit('lamp_230', 0.4) >= 1 and control('wall_switch', 'on')",
+    "latch": true
+   },
+   {
+    "text": "Lamp off",
+    "expr": "lit('lamp_230', 0.05) == 0 and not control('wall_switch', 'on') and is_on('mcb1')",
+    "after": 2,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "Breaker of at most 16 A",
+    "expr": "param('mcb1', 'amps') <= 16.0",
+    "weight": 15,
+    "why": "1.5 mm² lighting cable is protected with 10 or 16 A."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "If the switch were in the neutral conductor, the lamp would be dark but its contacts would still carry 230 V against earth. That is why the line conductor is switched."
+ },
+ {
+  "id": "l4_twoway",
+  "title": "Two-way switching (virtual 230 V)",
+  "level": 4,
+  "kind": "graded",
+  "bench": "install_a",
+  "context": "In a corridor the light has to be operated from both ends. This wall is a simulation. Real mains work is reserved for qualified electricians.",
+  "objective": "Wire a lamp with two two-way switches, so that each switch can change the state of the lamp.",
+  "needs": {
+   "supply_1ph": 1,
+   "mcb1": 1,
+   "wall_switch_2way": 2,
+   "lamp_230": 1
+  },
+  "expected": "Each switch turns the lamp on or off, whatever the position of the other one.",
+  "hints": [
+   "Both switches are connected by two travellers: L1 to L1 and L2 to L2.",
+   "COM of the first switch gets the line conductor, COM of the second goes to the lamp."
+  ],
+  "xp": 180,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "Two travellers between the switches",
+    "expr": "travellers() >= 2"
+   },
+   {
+    "text": "Lamp on",
+    "expr": "lit('lamp_230', 0.4) >= 1",
+    "latch": true
+   },
+   {
+    "text": "Switched off at one switch",
+    "expr": "lit('lamp_230', 0.05) == 0 and switches_on() == 1",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Switched on again at the other switch",
+    "expr": "lit('lamp_230', 0.4) >= 1 and (switches_on() == 0 or switches_on() == 2)",
+    "after": 2,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The lamp is on when both switches are connected to the same traveller. Every single operation changes that."
+ },
+ {
+  "id": "l4_trouble",
+  "title": "The silent sensor node",
+  "level": 4,
+  "kind": "trouble",
+  "bench": "iot_b",
+  "context": "The room node sent its temperature to lab/room/temperature for months. Since this morning nothing arrives.",
+  "objective": "Find the fault with the Serial Monitor, the Network Manager and the multimeter and bring the node back.",
+  "needs": {
+   "multimeter": 1
+  },
+  "expected": "Temperatures arrive on lab/room/temperature again.",
+  "hints": [],
+  "xp": 280,
+  "credits": 120,
+  "checks": [
+   {
+    "text": "The ESP32 is online",
+    "expr": "board_online()"
+   },
+   {
+    "text": "Temperature arrives on lab/room/temperature",
+    "expr": "published('lab/room/temperature', 12.0) >= 3"
+   },
+   {
+    "text": "The value is plausible",
+    "expr": "absf(payload('lab/room/temperature') - env('temperature')) <= 2.0"
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": ""
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "U1": {
+     "type": "esp32",
+     "at": [
+      -260,
+      60
+     ]
+    },
+    "S1": {
+     "type": "dht22",
+     "at": [
+      100,
+      -60
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      330,
+      90
+     ]
+    }
+   },
+   "wires": [
+    [
+     "U1.3V3",
+     "S1.VCC",
+     "red"
+    ],
+    [
+     "U1.GND",
+     "S1.GND",
+     "black"
+    ],
+    [
+     "U1.IO4",
+     "S1.DATA",
+     "green"
+    ]
+   ],
+   "programs": {
+    "U1": "missions/room_node.ino"
+   }
+  },
+  "faults": [
+   {
+    "op": "source",
+    "id": "U1",
+    "find": "ELECTRO-LAB",
+    "put": "ELECTRO-LABS",
+    "hints": [
+     "Read the serial output at 115200 baud.",
+     "Compare the network name in the program with the list in the Network Manager.",
+     "The SSID in the program has one letter too many."
+    ],
+    "explain": "An unknown SSID looks to the ESP32 like a router that is out of range: WiFi.status() returns WL_NO_SSID_AVAIL (1)."
+   },
+   {
+    "op": "source",
+    "id": "U1",
+    "find": "electro2026",
+    "put": "electro2025",
+    "hints": [
+     "The node finds the network but does not get in.",
+     "The network log records rejected stations.",
+     "The password in the program is outdated."
+    ],
+    "explain": "Router and program must use the same password. The log of the router showed the rejected station."
+   },
+   {
+    "op": "source",
+    "id": "U1",
+    "find": "lab/room/temperature\";",
+    "put": "lab/room/#\";",
+    "hints": [
+     "Wi-Fi and MQTT are connected. What does the node say about publishing?",
+     "The characters + and # have a special meaning in MQTT.",
+     "The topic of the program contains a wildcard. Publish to lab/room/temperature."
+    ],
+    "explain": "Wildcards are only allowed in subscriptions. A message needs exactly one address, so the client refuses to send it."
+   },
+   {
+    "op": "move",
+    "a": "U1.IO4",
+    "b": "S1.DATA",
+    "to": "S1.GND",
+    "hints": [
+     "The node is online but reports a sensor error.",
+     "Check the three wires of the DHT22.",
+     "The data wire is plugged into GND instead of DATA."
+    ],
+    "explain": "Without a data signal the library gets no answer and returns NaN. The program reported this correctly as a sensor error."
+   },
+   {
+    "op": "network",
+    "what": "broker",
+    "value": false,
+    "hints": [
+     "Wi-Fi works, MQTT does not. Read the error number.",
+     "Error -2 means that no connection to the server is possible. Look at the broker in the Network Manager.",
+     "The broker service is stopped. Start it again."
+    ],
+    "explain": "The node was innocent. The central service was stopped, so all nodes were affected. When everything fails at the same time, look for the common cause first."
+   }
+  ]
+ }
+]

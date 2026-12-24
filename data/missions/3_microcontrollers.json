@@ -1,0 +1,608 @@
+[
+ {
+  "id": "l3_blink",
+  "title": "Blink an LED",
+  "level": 3,
+  "kind": "guided",
+  "bench": "adv_a",
+  "context": "Blinking is the first program on every new board. It shows that toolchain, upload, pin and circuit work together.",
+  "objective": "Connect an LED with a resistor to pin 13 of the Arduino Uno. Write a program that makes it blink about once per second and reports to the Serial Monitor.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "led": 1,
+   "resistor": 1
+  },
+  "expected": "The LED blinks. The Serial Monitor shows a line for every change.",
+  "hints": [
+   "Pin 13 → resistor → LED anode, LED cathode → GND.",
+   "Sit down at a computer, open Code Studio and choose the board in the list.",
+   "digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(500);",
+   "Serial.begin(9600) belongs in setup(), Serial.println(\"...\") in loop()."
+  ],
+  "xp": 150,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Pin 13 toggles 0.5 to 6 times per second",
+    "expr": "toggle_rate(13) >= 0.5 and toggle_rate(13) <= 6.0",
+    "latch": true
+   },
+   {
+    "text": "The LED at pin 13 lights in the rhythm",
+    "expr": "pin_high(13) and lit('led') >= 1",
+    "latch": true
+   },
+   {
+    "text": "The LED goes dark in between",
+    "expr": "not pin_high(13) and lit('led', 0.02) == 0",
+    "after": 2,
+    "latch": true
+   },
+   {
+    "text": "At least 4 lines in the serial output",
+    "expr": "serial_lines() >= 4"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Pin current at most 20 mA",
+    "expr": "led_peak_ma() <= 20.5",
+    "weight": 20,
+    "why": "An I/O pin of the Uno delivers 20 mA permanently, 40 mA is the absolute limit."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "digitalWrite() changes the output stage of the pin between 5 V and 0 V. The circuit solver then calculates the LED current from this voltage, so a wrong resistor or a missing GND wire shows immediately."
+ },
+ {
+  "id": "l3_button",
+  "title": "Read a push button",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_a",
+  "context": "An open input has no defined level. A pull-up resistor gives it one. The Uno has such resistors built in.",
+  "objective": "The LED on any pin must light while the button is pressed. The program has to read the button through an input pin.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "led": 1,
+   "resistor": 1,
+   "push_button": 1
+  },
+  "expected": "Pressed: LED on. Released: LED off.",
+  "hints": [
+   "Button between an input pin and GND, pinMode(pin, INPUT_PULLUP).",
+   "With a pull-up the logic is inverted: pressed means LOW.",
+   "Do not wire the button into the LED circuit. The program is supposed to decide."
+  ],
+  "xp": 150,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Pressed: LED on",
+    "expr": "pressed('push_button') and lit('led') >= 1",
+    "latch": true
+   },
+   {
+    "text": "Released: LED off",
+    "expr": "not pressed('push_button') and lit('led', 0.02) == 0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "The button is not part of the LED circuit",
+    "expr": "not connected('push_button', 'A1', 'led', 'A') and not connected('push_button', 'B1', 'led', 'A') and not connected('push_button', 'A1', 'resistor', '1') and not connected('push_button', 'B1', 'resistor', '1') and not connected('push_button', 'A1', 'resistor', '2') and not connected('push_button', 'B1', 'resistor', '2')"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Pin current at most 20 mA",
+    "expr": "led_peak_ma() <= 20.5",
+    "weight": 15,
+    "why": "Use at least 180 Ω for a red LED at 5 V."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The internal pull-up of about 35 kΩ holds the input at 5 V. The pressed button connects it to GND, and digitalRead() returns LOW."
+ },
+ {
+  "id": "l3_buzzer",
+  "title": "Control a buzzer",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_a",
+  "context": "Acoustic signals reach people who are not looking at the display.",
+  "objective": "Let the program switch a buzzer on and off again and again.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "buzzer": 1
+  },
+  "expected": "Short tones with pauses.",
+  "hints": [
+   "Buzzer between an output pin and GND.",
+   "tone(pin, 440) starts a tone, noTone(pin) ends it.",
+   "An active buzzer has its own oscillator and only needs digitalWrite()."
+  ],
+  "xp": 130,
+  "credits": 50,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "The buzzer sounds",
+    "expr": "buzzing()",
+    "latch": true
+   },
+   {
+    "text": "Then it is silent",
+    "expr": "not buzzing()",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "It sounds again",
+    "expr": "buzzing()",
+    "after": 2,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "tone() produces a square wave with a hardware timer while the program continues. The membrane of a passive buzzer follows this frequency."
+ },
+ {
+  "id": "l3_servo",
+  "title": "Operate a servo",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_b",
+  "context": "Servos position flaps, locks and robot arms. The pulse width of the control signal gives the angle.",
+  "objective": "Turn a potentiometer to move the servo over its range: below 20 degrees at one end, above 160 degrees at the other.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "servo": 1,
+   "potentiometer": 1
+  },
+  "expected": "The servo arm follows the knob.",
+  "hints": [
+   "Servo: GND, 5V and a signal pin, for example 9.",
+   "Potentiometer: ends at 5V and GND, wiper at A0.",
+   "map(analogRead(A0), 0, 1023, 0, 180) converts the reading into an angle."
+  ],
+  "xp": 160,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Servo above 160 degrees",
+    "expr": "servo_angle() > 160.0",
+    "latch": true
+   },
+   {
+    "text": "Servo below 20 degrees",
+    "expr": "servo_angle() >= 0.0 and servo_angle() < 20.0",
+    "latch": true
+   },
+   {
+    "text": "The angle follows the potentiometer",
+    "expr": "absf(servo_angle() - 90.0) < 25.0 and absf(knob('potentiometer') - 0.5) < 0.1",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The servo receives a pulse of 0.5 to 2.4 ms every 20 ms. Its electronics compare the pulse with the position of an internal potentiometer and drive the motor until both match."
+ },
+ {
+  "id": "l3_analog",
+  "title": "Read an analog sensor",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_b",
+  "context": "The analog-to-digital converter turns a voltage between 0 and 5 V into a number between 0 and 1023.",
+  "objective": "Use the light dependent resistor in a voltage divider. The LED must light when it gets dark and go out in bright light. Print the readings.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "ldr": 1,
+   "resistor": 2,
+   "led": 1
+  },
+  "expected": "A flashlight on the sensor switches the LED off. Darkness switches it on.",
+  "hints": [
+   "LDR and a 10 kΩ resistor in series between 5V and GND. The middle goes to an analog pin.",
+   "In the environment tab you can change the light level, or use the flashlight.",
+   "Print the raw value first and then choose the threshold."
+  ],
+  "xp": 170,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Dark (below 20 lx): LED on",
+    "expr": "env('light') < 20.0 and lit('led') >= 1",
+    "latch": true
+   },
+   {
+    "text": "Bright (above 800 lx): LED off",
+    "expr": "env('light') > 800.0 and lit('led', 0.02) == 0",
+    "latch": true
+   },
+   {
+    "text": "Readings in the serial output",
+    "expr": "serial_lines() >= 5"
+   }
+  ],
+  "quality": [
+   {
+    "text": "The LDR is part of a voltage divider",
+    "expr": "connected('ldr', '1', 'resistor', '1') or connected('ldr', '1', 'resistor', '2') or connected('ldr', '2', 'resistor', '1') or connected('ldr', '2', 'resistor', '2')",
+    "weight": 15,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The resistance of an LDR falls from about 1 MΩ in the dark to a few hundred ohms in bright light. The divider turns this into a voltage the converter can read."
+ },
+ {
+  "id": "l3_lcd",
+  "title": "Digital thermometer",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_b",
+  "context": "A measuring device needs a display. The I2C bus drives it with only two signal wires.",
+  "objective": "Read a DHT22 and show the temperature with its unit on the LCD or the OLED display.",
+  "needs": {
+   "arduino_uno": 1,
+   "dht22": 1,
+   "lcd1602": 1
+  },
+  "expected": "The display shows the temperature of the sensor, refreshed every few seconds.",
+  "hints": [
+   "I2C on the Uno: SDA = A4, SCL = A5.",
+   "The DHT22 allows one reading every two seconds.",
+   "lcd.print(t, 1) prints one decimal place."
+  ],
+  "xp": 180,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "The display shows the measured temperature",
+    "expr": "str(int(env('temperature'))) in display_text() or str(int(env('temperature') + 0.6)) in display_text()",
+    "hold": 2.0
+   }
+  ],
+  "quality": [
+   {
+    "text": "The unit is on the display",
+    "expr": "'C' in display_text()",
+    "weight": 10,
+    "why": "A number without a unit is not a measurement result."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The sensor sends 40 bits with a checksum over a single wire. The library decodes them and returns NaN if the timing or the checksum is wrong."
+ },
+ {
+  "id": "l3_distance",
+  "title": "Parking sensor",
+  "level": 3,
+  "kind": "graded",
+  "bench": "adv_a",
+  "context": "Ultrasonic sensors measure the travel time of a sound pulse. Sound needs 29 µs for one centimetre.",
+  "objective": "Build a parking aid: the buzzer or the LED warns when an obstacle is closer than 20 cm and is off when it is farther than 40 cm.",
+  "needs": {
+   "arduino_uno": 1,
+   "breadboard": 1,
+   "hcsr04": 1,
+   "led": 1,
+   "resistor": 1
+  },
+  "expected": "Move the target block in front of the sensor and watch the warning.",
+  "hints": [
+   "TRIG is an output, ECHO an input. The sensor needs 5 V.",
+   "distance = time · 0.0343 / 2, because the sound travels there and back.",
+   "The example 07_distance.ino measures already. Add the warning."
+  ],
+  "xp": 180,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Warning below 20 cm",
+    "expr": "env('distance') < 20.0 and (lit('led') >= 1 or buzzing())",
+    "latch": true
+   },
+   {
+    "text": "No warning above 40 cm",
+    "expr": "env('distance') > 40.0 and lit('led', 0.02) == 0 and not buzzing()",
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The sensor sends 8 pulses at 40 kHz and holds ECHO high until the echo arrives. pulseIn() measures this time in microseconds."
+ },
+ {
+  "id": "l3_python",
+  "title": "MicroPython on the ESP32",
+  "level": 3,
+  "kind": "guided",
+  "bench": "iot_a",
+  "context": "The ESP32 also runs MicroPython. The program is stored as text and executed by an interpreter on the board.",
+  "objective": "Let an LED on the ESP32 blink with a MicroPython program and print a counter.",
+  "needs": {
+   "esp32": 1,
+   "breadboard": 1,
+   "led": 1,
+   "resistor": 1
+  },
+  "expected": "The LED blinks, the counter runs in the Serial Monitor at 115200 baud.",
+  "hints": [
+   "Create a new file with the ending .py in Code Studio.",
+   "from machine import Pin, then led = Pin(2, Pin.OUT).",
+   "The pins of the ESP32 work with 3.3 V."
+  ],
+  "xp": 160,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "The program runs on the ESP32",
+    "expr": "program_running('esp32') and program_is_python('esp32')"
+   },
+   {
+    "text": "The LED lights",
+    "expr": "lit('led') >= 1",
+    "latch": true
+   },
+   {
+    "text": "The LED is dark in between",
+    "expr": "lit('led', 0.02) == 0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "At least 3 lines in the serial output",
+    "expr": "serial_lines('esp32') >= 3"
+   }
+  ],
+  "quality": [
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "Indentation replaces the braces of C. The endless loop while True: plays the role of loop()."
+ },
+ {
+  "id": "l3_trouble",
+  "title": "The heartbeat lamp is dead",
+  "level": 3,
+  "kind": "trouble",
+  "bench": "adv_b",
+  "context": "The heartbeat lamp of a test rack stopped blinking after a service visit. The fault can be in the program or in the wiring.",
+  "objective": "Find out why and repair it. The source code is stored on the board and can be read back in Code Studio.",
+  "needs": {
+   "multimeter": 1,
+   "oscilloscope": 1
+  },
+  "expected": "The LED blinks again.",
+  "hints": [],
+  "xp": 200,
+  "credits": 80,
+  "checks": [
+   {
+    "text": "The program runs",
+    "expr": "program_running()"
+   },
+   {
+    "text": "Pin 13 toggles",
+    "expr": "toggle_rate(13) >= 1.0",
+    "latch": true
+   },
+   {
+    "text": "The LED lights in the rhythm",
+    "expr": "pin_high(13) and lit('led') >= 1",
+    "latch": true
+   },
+   {
+    "text": "The LED goes dark in between",
+    "expr": "not pin_high(13) and lit('led', 0.02) == 0",
+    "after": 2,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "BB1": {
+     "type": "breadboard",
+     "at": [
+      0,
+      60
+     ]
+    },
+    "U1": {
+     "type": "arduino_uno",
+     "at": [
+      -260,
+      60
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      330,
+      90
+     ]
+    },
+    "R1": {
+     "type": "resistor",
+     "hole": "c10",
+     "params": {
+      "ohms": 220.0
+     }
+    },
+    "D1": {
+     "type": "led",
+     "hole": "d14"
+    }
+   },
+   "wires": [
+    [
+     "U1.13",
+     "BB1.a10",
+     "yellow"
+    ],
+    [
+     "BB1.a15",
+     "U1.GND",
+     "black"
+    ]
+   ],
+   "programs": {
+    "U1": "missions/heartbeat.ino"
+   }
+  },
+  "faults": [
+   {
+    "op": "source",
+    "id": "U1",
+    "find": "ledPin = 13",
+    "put": "ledPin = 12",
+    "hints": [
+     "Does the program run? Look at the Serial Monitor.",
+     "Measure the voltage at pin 13. Then compare the pin number in the program with the wiring.",
+     "The program switches pin 12, the LED is connected to pin 13."
+    ],
+    "explain": "The program was fine for itself, and the circuit too. Only the agreement between both was missing. A named constant at the top makes such a mismatch easy to see."
+   },
+   {
+    "op": "source_draft",
+    "id": "U1",
+    "find": "Serial.begin(9600);",
+    "put": "Serial.begin(9600)",
+    "hints": [
+     "The board does nothing at all. Try to upload the program again.",
+     "Read the first error message. The compiler often reports the line after the real mistake.",
+     "A semicolon is missing behind Serial.begin(9600)."
+    ],
+    "explain": "The technician left a draft that does not compile, so the board had no program. The compiler notices the missing semicolon only at the next symbol."
+   },
+   {
+    "op": "open",
+    "a": "BB1.a15",
+    "b": "U1.GND",
+    "hints": [
+     "The program runs and pin 13 changes. So the fault is in the circuit.",
+     "Measure the voltage between the LED cathode and GND of the board.",
+     "The wire from the LED cathode to GND is missing."
+    ],
+    "explain": "The pin delivered 5 V, but no current could flow back. A missing ground connection is the most frequent wiring mistake with microcontrollers."
+   },
+   {
+    "op": "source",
+    "id": "U1",
+    "find": "pinMode(ledPin, OUTPUT);",
+    "put": "pinMode(ledPin, INPUT);",
+    "hints": [
+     "Pin 13 reaches a voltage, but the LED gets almost no current.",
+     "Compare the pin mode in setup() with what the pin has to do.",
+     "pinMode must be OUTPUT."
+    ],
+    "explain": "In INPUT mode digitalWrite(HIGH) only switches on the pull-up resistor of about 35 kΩ. The LED then gets less than 0.1 mA."
+   },
+   {
+    "op": "flip",
+    "id": "D1",
+    "hints": [
+     "Program and pin are fine. Check the parts one after the other.",
+     "Measure the voltage directly at the LED while the pin is HIGH.",
+     "The LED is plugged in the wrong way round."
+    ],
+    "explain": "In reverse direction the LED blocks and the full 5 V of the pin lie across it."
+   }
+  ]
+ }
+]

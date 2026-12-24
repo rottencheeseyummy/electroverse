@@ -1,0 +1,184 @@
+{
+ "format": "electroverse-circuit",
+ "version": 1,
+ "circuit": {
+  "name": "Relay with flyback diode",
+  "components": [
+   {
+    "type": "bench_psu",
+    "id": "PS1",
+    "params": {},
+    "state": {
+     "volts": 5.0,
+     "limit": 0.5,
+     "output": true
+    },
+    "placement": {},
+    "sch": {
+     "x": -320,
+     "y": 0,
+     "rot": 0
+    }
+   },
+   {
+    "type": "relay",
+    "id": "K1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 60,
+     "y": -100,
+     "rot": 0
+    }
+   },
+   {
+    "type": "diode",
+    "id": "D1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -100,
+     "y": -100,
+     "rot": 1
+    }
+   },
+   {
+    "type": "npn",
+    "id": "Q1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 60,
+     "y": 100,
+     "rot": 0
+    }
+   },
+   {
+    "type": "resistor",
+    "id": "R1",
+    "params": {
+     "ohms": 470.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -100,
+     "y": 100,
+     "rot": 0
+    }
+   },
+   {
+    "type": "push_button",
+    "id": "S1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -220,
+     "y": 140,
+     "rot": 0
+    }
+   },
+   {
+    "type": "bench_psu",
+    "id": "PS2",
+    "params": {},
+    "state": {
+     "volts": 12.0,
+     "limit": 2.0,
+     "output": true
+    },
+    "placement": {},
+    "sch": {
+     "x": 400,
+     "y": 60,
+     "rot": 0
+    }
+   },
+   {
+    "type": "lamp",
+    "id": "L1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 260,
+     "y": -60,
+     "rot": 0
+    }
+   }
+  ],
+  "connections": [
+   {
+    "a": "PS1.+",
+    "b": "K1.COIL+",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "K1.COIL-",
+    "b": "Q1.C",
+    "color": "blue",
+    "kind": "wire"
+   },
+   {
+    "a": "Q1.E",
+    "b": "PS1.-",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "D1.K",
+    "b": "K1.COIL+",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "D1.A",
+    "b": "K1.COIL-",
+    "color": "blue",
+    "kind": "wire"
+   },
+   {
+    "a": "PS1.+",
+    "b": "S1.A1",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "S1.B1",
+    "b": "R1.1",
+    "color": "yellow",
+    "kind": "wire"
+   },
+   {
+    "a": "R1.2",
+    "b": "Q1.B",
+    "color": "yellow",
+    "kind": "wire"
+   },
+   {
+    "a": "PS2.+",
+    "b": "K1.COM",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "K1.NO",
+    "b": "L1.1",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "L1.2",
+    "b": "PS2.-",
+    "color": "black",
+    "kind": "wire"
+   }
+  ]
+ },
+ "env": {}
+}

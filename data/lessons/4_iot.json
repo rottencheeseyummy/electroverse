@@ -1,0 +1,75 @@
+[
+ {
+  "id": "networks",
+  "title": "Networks and Wi-Fi",
+  "level": 4,
+  "pages": [
+   "# Addresses\nEvery device in a network has an **IP address**, for example 192.168.10.21. The router distributes the addresses automatically (DHCP).\n\n- **SSID:** name of the wireless network\n- **Port:** number of a service on a device, 1883 for MQTT\n- **Host name:** readable name such as broker.local\n\nTCP makes sure that all data arrive completely and in the right order.",
+   "# Connecting the ESP32\n```\nWiFi.begin(\"ELECTRO-LAB\", \"electro2026\");\nwhile (WiFi.status() != WL_CONNECTED) {\n  delay(500);\n}\nSerial.println(WiFi.localIP());\n```\nConnections can break at any time. A good program checks the state in loop() and connects again."
+  ],
+  "quiz": [
+   {
+    "q": "Who assigns the IP address of the ESP32?",
+    "options": [
+     "The broker",
+     "The router",
+     "The program"
+    ],
+    "answer": 1,
+    "why": "The DHCP server of the router does this."
+   },
+   {
+    "q": "What is the SSID?",
+    "options": [
+     "The password",
+     "The name of the wireless network",
+     "The address of the board"
+    ],
+    "answer": 1,
+    "why": "SSID stands for service set identifier."
+   }
+  ]
+ },
+ {
+  "id": "mqtt",
+  "title": "MQTT: publish and subscribe",
+  "level": 4,
+  "pages": [
+   "# The idea\nA sensor **publishes** its value under a topic, for example home/kitchen/temperature. Whoever is interested **subscribes** to the topic. The **broker** distributes the messages.\n\nSender and receiver do not know each other. You can add a second dashboard without changing the sensor.",
+   "# Topics\n- Levels are separated by slashes: building/floor/room/quantity\n- **+** replaces one level: home/+/temperature\n- **#** replaces the rest: home/#\n- Wildcards are only allowed when subscribing.\n\nUse separate topics for **commands** (home/lamp/set) and **states** (home/lamp/state).",
+   "# Reliability\n- **Retain:** the broker keeps the last message for new subscribers.\n- **Last will:** the broker announces that a device has disappeared.\n- **Client name:** must be unique.\n- Call mqtt.loop() regularly. Without it the client neither receives messages nor keeps the connection alive."
+  ],
+  "quiz": [
+   {
+    "q": "Which subscription receives home/kitchen/temperature?",
+    "options": [
+     "home/+/temperature",
+     "home/temperature",
+     "+/temperature"
+    ],
+    "answer": 0,
+    "why": "The plus sign replaces exactly one level."
+   },
+   {
+    "q": "Two boards use the same client name. What happens?",
+    "options": [
+     "Both work",
+     "The broker disconnects the first one",
+     "The messages are doubled"
+    ],
+    "answer": 1,
+    "why": "The name identifies the session, and there can be only one."
+   },
+   {
+    "q": "Why are command and state separate topics?",
+    "options": [
+     "To save messages",
+     "So that a lost command is noticed",
+     "Because MQTT requires it"
+    ],
+    "answer": 1,
+    "why": "The state is reported by the device itself."
+   }
+  ]
+ }
+]

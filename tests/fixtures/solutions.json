@@ -1,0 +1,5147 @@
+{
+ "l1_voltage": {
+  "parts": {
+   "BAT1": {
+    "type": "battery_holder",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   }
+  },
+  "steps": [
+   [
+    "ctl",
+    "BAT1",
+    "power",
+    true
+   ],
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "V DC"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "BAT1.+"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "BAT1.-"
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "answer",
+    "v",
+    "pin_v('battery_holder','+','-')"
+   ]
+  ]
+ },
+ "l1_resistance": {
+  "parts": {
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   }
+  },
+  "steps": [
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "OHM"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "BB1.a20"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "BB1.a24"
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "answer",
+    "r",
+    "absf(meter('OHM'))"
+   ]
+  ]
+ },
+ "l1_first_led": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.a15",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.1
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "V DC"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "D1.A"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "D1.K"
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l1_ohms_law": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 470.0,
+     "tolerance": 0
+    }
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.a10",
+    "red"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    4.72
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.05
+   ],
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "mA DC"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "BB1.a14"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "PS1.-"
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l1_divider": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 1000.0,
+     "tolerance": 0
+    }
+   },
+   "R2": {
+    "type": "resistor",
+    "hole": "b14",
+    "params": {
+     "ohms": 2000.0,
+     "tolerance": 0
+    }
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.a18",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.1
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "V DC"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "BB1.a14"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "BB1.b18"
+   ],
+   [
+    "wait",
+    3
+   ]
+  ]
+ },
+ "l1_parallel": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 330.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   },
+   "R2": {
+    "type": "resistor",
+    "hole": "c25",
+    "params": {
+     "ohms": 330.0
+    }
+   },
+   "D2": {
+    "type": "led",
+    "hole": "d29"
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "PS1.-",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "BB1.tp8",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.tp20",
+    "BB1.a25",
+    "red"
+   ],
+   [
+    "BB1.a15",
+    "BB1.tn12",
+    "black"
+   ],
+   [
+    "BB1.a30",
+    "BB1.tn24",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.2
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l1_fuse": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "F1": {
+    "type": "fuse",
+    "hole": "c10",
+    "params": {
+     "amps": 0.8
+    }
+   },
+   "L1": {
+    "type": "lamp",
+    "at": [
+     200,
+     -100
+    ]
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.a18",
+    "L1.1",
+    "red"
+   ],
+   [
+    "L1.2",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    12.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    2.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    4
+   ]
+  ]
+ },
+ "l1_open": {
+  "fix": [
+   [
+    [
+     "wire",
+     "PS1.-",
+     "BB1.tn1"
+    ]
+   ],
+   [
+    [
+     "wire",
+     "BB1.tp8",
+     "BB1.a10"
+    ]
+   ],
+   [
+    [
+     "repair",
+     "R1"
+    ]
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l1_dark": {
+  "fix": [
+   [
+    [
+     "flip",
+     "D1"
+    ]
+   ],
+   [
+    [
+     "param",
+     "R1",
+     "ohms",
+     220.0
+    ]
+   ],
+   [
+    [
+     "ctl",
+     "PS1",
+     "volts",
+     5.0
+    ]
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_transistor": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   },
+   "Q1": {
+    "type": "npn",
+    "hole": "c20"
+   },
+   "R2": {
+    "type": "resistor",
+    "hole": "h17",
+    "params": {
+     "ohms": 4700.0
+    }
+   },
+   "S1": {
+    "type": "push_button",
+    "hole": "e28"
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "PS1.-",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "BB1.tp8",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.a15",
+    "BB1.a22",
+    "blue"
+   ],
+   [
+    "BB1.a20",
+    "BB1.tn18",
+    "black"
+   ],
+   [
+    "BB1.f21",
+    "BB1.e21",
+    "yellow"
+   ],
+   [
+    "BB1.tp24",
+    "BB1.a28",
+    "red"
+   ],
+   [
+    "BB1.a30",
+    "BB1.j17",
+    "yellow"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.2
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    1.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_dimmer": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   },
+   "RV1": {
+    "type": "potentiometer",
+    "hole": "c20",
+    "params": {
+     "ohms": 2000.0
+    }
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.a10",
+    "red"
+   ],
+   [
+    "BB1.a15",
+    "BB1.a20",
+    "blue"
+   ],
+   [
+    "BB1.a22",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.1
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "RV1",
+    "pos",
+    1.0
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "RV1",
+    "pos",
+    0.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_supply": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "DMM1": {
+    "type": "multimeter",
+    "at": [
+     330,
+     90
+    ]
+   },
+   "U1": {
+    "type": "regulator_7805",
+    "hole": "c20"
+   },
+   "C1": {
+    "type": "capacitor_ceramic",
+    "hole": "d14",
+    "params": {
+     "uf": 0.33
+    }
+   },
+   "C2": {
+    "type": "capacitor_ceramic",
+    "hole": "d28",
+    "params": {
+     "uf": 0.1
+    }
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "e36",
+    "params": {
+     "ohms": 220.0
+    }
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "PS1.-",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "BB1.tp14",
+    "BB1.a20",
+    "red"
+   ],
+   [
+    "BB1.a21",
+    "BB1.tn16",
+    "black"
+   ],
+   [
+    "BB1.a14",
+    "BB1.b20",
+    "red"
+   ],
+   [
+    "BB1.a16",
+    "BB1.tn12",
+    "black"
+   ],
+   [
+    "BB1.b22",
+    "BB1.a28",
+    "orange"
+   ],
+   [
+    "BB1.a30",
+    "BB1.tn26",
+    "black"
+   ],
+   [
+    "BB1.b28",
+    "BB1.a36",
+    "orange"
+   ],
+   [
+    "BB1.a40",
+    "BB1.tn32",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    9.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.5
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "DMM1",
+    "mode",
+    "V DC"
+   ],
+   [
+    "probe",
+    "DMM1.RED",
+    "BB1.a22"
+   ],
+   [
+    "probe",
+    "DMM1.COM",
+    "BB1.c21"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    13.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_rectifier": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "FG1": {
+    "type": "function_generator",
+    "at": [
+     -450,
+     -120
+    ],
+    "params": {
+     "wave": "sine",
+     "freq": 50.0,
+     "vpp": 10.0,
+     "offset": 0.0
+    }
+   },
+   "OSC1": {
+    "type": "oscilloscope",
+    "at": [
+     330,
+     -150
+    ]
+   },
+   "D1": {
+    "type": "diode",
+    "hole": "c10"
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "b14",
+    "params": {
+     "ohms": 10000.0
+    }
+   },
+   "C1": {
+    "type": "capacitor_electrolytic",
+    "hole": "d24",
+    "params": {
+     "uf": 100.0,
+     "vmax": 25.0
+    }
+   }
+  },
+  "wires": [
+   [
+    "FG1.OUT",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a14",
+    "BB1.a24",
+    "red"
+   ],
+   [
+    "BB1.a25",
+    "BB1.tn20",
+    "black"
+   ],
+   [
+    "BB1.a18",
+    "BB1.tn14",
+    "black"
+   ],
+   [
+    "FG1.GND",
+    "BB1.tn1",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "FG1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "OSC1",
+    "tdiv",
+    "5 ms"
+   ],
+   [
+    "ctl",
+    "OSC1",
+    "v1",
+    "2 V"
+   ],
+   [
+    "ctl",
+    "OSC1",
+    "v2",
+    "1 V"
+   ],
+   [
+    "probe",
+    "OSC1.CH1",
+    "BB1.b10"
+   ],
+   [
+    "probe",
+    "OSC1.CH2",
+    "BB1.c24"
+   ],
+   [
+    "probe",
+    "OSC1.GND",
+    "BB1.tn5"
+   ],
+   [
+    "wait",
+    6
+   ]
+  ]
+ },
+ "l2_relay": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "PS2": {
+    "type": "bench_psu",
+    "at": [
+     -250,
+     -120
+    ]
+   },
+   "K1": {
+    "type": "relay",
+    "hole": "e40"
+   },
+   "D1": {
+    "type": "diode",
+    "hole": "c10"
+   },
+   "Q1": {
+    "type": "npn",
+    "hole": "c20"
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "h17",
+    "params": {
+     "ohms": 470.0
+    }
+   },
+   "S1": {
+    "type": "push_button",
+    "hole": "e28"
+   },
+   "L1": {
+    "type": "lamp",
+    "at": [
+     250,
+     -100
+    ]
+   }
+  },
+  "wires": [
+   [
+    "PS1.+",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "PS1.-",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "K1.COIL+",
+    "BB1.tp38",
+    "red"
+   ],
+   [
+    "K1.COIL-",
+    "BB1.a22",
+    "blue"
+   ],
+   [
+    "D1.K",
+    "BB1.tp10",
+    "red"
+   ],
+   [
+    "D1.A",
+    "BB1.b22",
+    "blue"
+   ],
+   [
+    "BB1.a20",
+    "BB1.tn18",
+    "black"
+   ],
+   [
+    "BB1.f21",
+    "BB1.e21",
+    "yellow"
+   ],
+   [
+    "BB1.tp24",
+    "BB1.a28",
+    "red"
+   ],
+   [
+    "BB1.a30",
+    "BB1.j17",
+    "yellow"
+   ],
+   [
+    "PS2.+",
+    "K1.COM",
+    "red"
+   ],
+   [
+    "K1.NO",
+    "L1.1",
+    "red"
+   ],
+   [
+    "L1.2",
+    "PS2.-",
+    "black"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    5.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    0.5
+   ],
+   [
+    "ctl",
+    "PS2",
+    "volts",
+    12.0
+   ],
+   [
+    "ctl",
+    "PS2",
+    "limit",
+    2.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "ctl",
+    "PS2",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    1.5
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_solder": {
+  "steps": [
+   [
+    "solder"
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l2_trouble": {
+  "fix": [
+   [
+    [
+     "wire",
+     "BB1.a20",
+     "BB1.tn18"
+    ]
+   ],
+   [
+    [
+     "param",
+     "R2",
+     "ohms",
+     4700.0
+    ]
+   ],
+   [
+    [
+     "unwire",
+     "BB1.a30",
+     "BB1.j18"
+    ],
+    [
+     "wire",
+     "BB1.a30",
+     "BB1.j17"
+    ]
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    1.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l3_blink": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "U1.13",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a15",
+    "U1.GND",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/01_blink.ino",
+    "replace": {
+     "delay(1000)": "delay(500)"
+    }
+   }
+  },
+  "steps": [
+   [
+    "wait",
+    11
+   ]
+  ]
+ },
+ "l3_button": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "push_button",
+    "hole": "e28"
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "U1.13",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a15",
+    "U1.GND",
+    "black"
+   ],
+   [
+    "U1.2",
+    "BB1.a28",
+    "blue"
+   ],
+   [
+    "BB1.a30",
+    "U1.GND2",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/02_button.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    1
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l3_buzzer": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "BZ1": {
+    "type": "buzzer",
+    "hole": "c10",
+    "params": {
+     "type": "Passive"
+    }
+   }
+  },
+  "wires": [
+   [
+    "U1.8",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a13",
+    "U1.GND",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/03_melody.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "wait",
+    4
+   ]
+  ]
+ },
+ "l3_servo": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "M1": {
+    "type": "servo",
+    "at": [
+     250,
+     -80
+    ]
+   },
+   "RV1": {
+    "type": "potentiometer",
+    "hole": "c20",
+    "params": {
+     "ohms": 10000.0
+    }
+   }
+  },
+  "wires": [
+   [
+    "U1.5V",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "M1.VCC",
+    "BB1.tp5",
+    "red"
+   ],
+   [
+    "M1.GND",
+    "BB1.tn5",
+    "black"
+   ],
+   [
+    "M1.SIG",
+    "U1.9",
+    "orange"
+   ],
+   [
+    "BB1.a20",
+    "BB1.tn16",
+    "black"
+   ],
+   [
+    "BB1.a24",
+    "BB1.tp20",
+    "red"
+   ],
+   [
+    "BB1.a22",
+    "U1.A0",
+    "green"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/04_servo_knob.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "ctl",
+    "RV1",
+    "pos",
+    1.0
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "ctl",
+    "RV1",
+    "pos",
+    0.0
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "ctl",
+    "RV1",
+    "pos",
+    0.5
+   ],
+   [
+    "wait",
+    3
+   ]
+  ]
+ },
+ "l3_analog": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "LDR1": {
+    "type": "ldr",
+    "hole": "c25"
+   },
+   "R2": {
+    "type": "resistor",
+    "hole": "b26",
+    "params": {
+     "ohms": 10000.0
+    }
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "U1.9",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a15",
+    "U1.GND",
+    "black"
+   ],
+   [
+    "U1.5V",
+    "BB1.a25",
+    "red"
+   ],
+   [
+    "BB1.a26",
+    "U1.A0",
+    "green"
+   ],
+   [
+    "BB1.a30",
+    "U1.GND2",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/05_dimmer.ino",
+    "replace": {
+     "analogWrite(ledPin, raw / 4);": "digitalWrite(ledPin, raw < 300 ? HIGH : LOW);"
+    }
+   }
+  },
+  "steps": [
+   [
+    "env",
+    "light",
+    5.0
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "env",
+    "light",
+    1200.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l3_lcd": {
+  "parts": {
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "dht22",
+    "at": [
+     100,
+     -60
+    ]
+   },
+   "LCD1": {
+    "type": "lcd1602",
+    "at": [
+     250,
+     80
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.5V",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "S1.DATA",
+    "U1.7",
+    "green"
+   ],
+   [
+    "U1.5V",
+    "LCD1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND2",
+    "LCD1.GND",
+    "black"
+   ],
+   [
+    "LCD1.SDA",
+    "U1.A4",
+    "blue"
+   ],
+   [
+    "LCD1.SCL",
+    "U1.A5",
+    "yellow"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/06_lcd_thermometer.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "wait",
+    9
+   ]
+  ]
+ },
+ "l3_distance": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "arduino_uno",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "hcsr04",
+    "at": [
+     200,
+     -100
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 220.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "U1.13",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a15",
+    "U1.GND",
+    "black"
+   ],
+   [
+    "U1.5V",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND2",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "U1.9",
+    "S1.TRIG",
+    "blue"
+   ],
+   [
+    "S1.ECHO",
+    "U1.10",
+    "green"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/07_distance.ino",
+    "replace": {
+     "  Serial.begin(9600);": "  Serial.begin(9600); pinMode(13, OUTPUT);",
+     "  delay(200);": "  digitalWrite(13, cm > 0 && cm < 30 ? HIGH : LOW);\n  delay(200);"
+    }
+   }
+  },
+  "steps": [
+   [
+    "env",
+    "distance",
+    10.0
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "env",
+    "distance",
+    90.0
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l3_python": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 100.0
+    }
+   },
+   "D1": {
+    "type": "led",
+    "hole": "d14"
+   }
+  },
+  "wires": [
+   [
+    "U1.IO2",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a15",
+    "U1.GND",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/08_blink_esp32.py",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "wait",
+    6
+   ]
+  ]
+ },
+ "l3_trouble": {
+  "fix": [
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/heartbeat.ino"
+    ]
+   ],
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/heartbeat.ino"
+    ]
+   ],
+   [
+    [
+     "wire",
+     "BB1.a15",
+     "U1.GND"
+    ]
+   ],
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/heartbeat.ino"
+    ]
+   ],
+   [
+    [
+     "flip",
+     "D1"
+    ]
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    7
+   ]
+  ]
+ },
+ "l4_environment": {
+  "parts": {
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "dht22",
+    "at": [
+     100,
+     -60
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.3V3",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "U1.IO4",
+    "S1.DATA",
+    "green"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/09_temperature_mqtt.ino",
+    "replace": {
+     "home/livingroom/temperature": "lab/climate/temperature",
+     "    Serial.print(\"Temperature: \");": "    mqtt.publish(\"lab/climate/humidity\", String(dht.readHumidity(), 1).c_str());\n    Serial.print(\"Temperature: \");"
+    }
+   }
+  },
+  "steps": [
+   [
+    "widget",
+    {
+     "type": "graph",
+     "title": "Climate",
+     "topic": "lab/climate/temperature",
+     "unit": "°C"
+    }
+   ],
+   [
+    "wait",
+    16
+   ]
+  ]
+ },
+ "l4_light": {
+  "parts": {
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "K1": {
+    "type": "relay_module",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "L1": {
+    "type": "lamp",
+    "at": [
+     250,
+     -100
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.VIN",
+    "K1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "K1.GND",
+    "black"
+   ],
+   [
+    "U1.IO26",
+    "K1.IN",
+    "yellow"
+   ],
+   [
+    "PS1.+",
+    "K1.COM",
+    "red"
+   ],
+   [
+    "K1.NO",
+    "L1.1",
+    "red"
+   ],
+   [
+    "L1.2",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/11_smart_light.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    12.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    2.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "wait",
+    7
+   ],
+   [
+    "pub",
+    "home/lamp/set",
+    "ON"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "pub",
+    "home/lamp/set",
+    "OFF"
+   ],
+   [
+    "wait",
+    3
+   ]
+  ]
+ },
+ "l4_door": {
+  "parts": {
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "RF1": {
+    "type": "rfid_rc522",
+    "at": [
+     60,
+     -60
+    ]
+   },
+   "M1": {
+    "type": "servo",
+    "at": [
+     260,
+     60
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.3V3",
+    "RF1.3V3",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "RF1.GND",
+    "black"
+   ],
+   [
+    "U1.IO5",
+    "RF1.SDA",
+    "blue"
+   ],
+   [
+    "U1.IO18",
+    "RF1.SCK",
+    "yellow"
+   ],
+   [
+    "U1.IO23",
+    "RF1.MOSI",
+    "green"
+   ],
+   [
+    "U1.IO19",
+    "RF1.MISO",
+    "white"
+   ],
+   [
+    "U1.IO27",
+    "RF1.RST",
+    "orange"
+   ],
+   [
+    "U1.VIN",
+    "M1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND2",
+    "M1.GND",
+    "black"
+   ],
+   [
+    "U1.IO13",
+    "M1.SIG",
+    "orange"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/12_smart_door.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "env",
+    "rfid_card",
+    ""
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "env",
+    "rfid_card",
+    "DE AD BE EF"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "env",
+    "rfid_card",
+    ""
+   ],
+   [
+    "wait",
+    6
+   ]
+  ]
+ },
+ "l4_plant": {
+  "parts": {
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "soil_moisture",
+    "at": [
+     60,
+     -60
+    ]
+   },
+   "K1": {
+    "type": "relay_module",
+    "at": [
+     0,
+     100
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "M1": {
+    "type": "water_pump",
+    "at": [
+     260,
+     60
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.3V3",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "S1.AO",
+    "U1.IO34",
+    "green"
+   ],
+   [
+    "U1.VIN",
+    "K1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "K1.GND",
+    "black"
+   ],
+   [
+    "U1.IO26",
+    "K1.IN",
+    "yellow"
+   ],
+   [
+    "PS1.+",
+    "K1.COM",
+    "red"
+   ],
+   [
+    "K1.NO",
+    "M1.+",
+    "red"
+   ],
+   [
+    "M1.-",
+    "PS1.-",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/13_smart_plant.ino",
+    "replace": {
+     "dryLimit = 35": "dryLimit = 30",
+     "wetLimit = 55": "wetLimit = 50"
+    }
+   }
+  },
+  "steps": [
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    6.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    2.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "soil",
+    15.0
+   ],
+   [
+    "wait",
+    18
+   ]
+  ]
+ },
+ "l4_motion": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "pir",
+    "at": [
+     100,
+     -120
+    ]
+   },
+   "BZ1": {
+    "type": "buzzer",
+    "hole": "c10",
+    "params": {
+     "type": "Active"
+    }
+   }
+  },
+  "wires": [
+   [
+    "U1.VIN",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "S1.OUT",
+    "U1.IO14",
+    "green"
+   ],
+   [
+    "U1.IO25",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a13",
+    "U1.GND2",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/14_motion_security.ino",
+    "replace": {}
+   }
+  },
+  "steps": [
+   [
+    "env",
+    "motion",
+    0.0
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "env",
+    "motion",
+    1.0
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "env",
+    "motion",
+    0.0
+   ],
+   [
+    "wait",
+    8
+   ]
+  ]
+ },
+ "l4_wiring": {
+  "parts": {
+   "X1": {
+    "type": "supply_1ph",
+    "at": [
+     -650,
+     -400
+    ]
+   },
+   "Q1": {
+    "type": "mcb1",
+    "at": [
+     -480,
+     -400
+    ],
+    "params": {
+     "amps": 10.0
+    }
+   },
+   "S1": {
+    "type": "wall_switch",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "L1": {
+    "type": "lamp_230",
+    "at": [
+     200,
+     -300
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "Q1.2",
+    "S1.1",
+    "red"
+   ],
+   [
+    "S1.2",
+    "L1.1",
+    "orange"
+   ],
+   [
+    "L1.2",
+    "X1.N",
+    "blue"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "ctl",
+    "S1",
+    "on",
+    true
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "S1",
+    "on",
+    false
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l4_twoway": {
+  "parts": {
+   "X1": {
+    "type": "supply_1ph",
+    "at": [
+     -650,
+     -400
+    ]
+   },
+   "Q1": {
+    "type": "mcb1",
+    "at": [
+     -480,
+     -400
+    ],
+    "params": {
+     "amps": 10.0
+    }
+   },
+   "S1": {
+    "type": "wall_switch_2way",
+    "at": [
+     -300,
+     0
+    ]
+   },
+   "S2": {
+    "type": "wall_switch_2way",
+    "at": [
+     100,
+     0
+    ]
+   },
+   "L1": {
+    "type": "lamp_230",
+    "at": [
+     300,
+     -300
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "Q1.2",
+    "S1.COM",
+    "red"
+   ],
+   [
+    "S1.L1",
+    "S2.L1",
+    "orange"
+   ],
+   [
+    "S1.L2",
+    "S2.L2",
+    "yellow"
+   ],
+   [
+    "S2.COM",
+    "L1.1",
+    "red"
+   ],
+   [
+    "L1.2",
+    "X1.N",
+    "blue"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "S1",
+    "on",
+    true
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "S2",
+    "on",
+    true
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l4_trouble": {
+  "fix": [
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/room_node.ino"
+    ]
+   ],
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/room_node.ino"
+    ]
+   ],
+   [
+    [
+     "program",
+     "U1",
+     "res://data/projects/missions/room_node.ino"
+    ]
+   ],
+   [
+    [
+     "unwire",
+     "U1.IO4",
+     "S1.GND"
+    ],
+    [
+     "wire",
+     "U1.IO4",
+     "S1.DATA"
+    ]
+   ],
+   [
+    [
+     "net",
+     "broker",
+     true
+    ]
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    20
+   ]
+  ]
+ },
+ "l5_starter": {
+  "parts": {
+   "X1": {
+    "type": "supply_3ph",
+    "at": [
+     -540,
+     -330
+    ]
+   },
+   "Q1": {
+    "type": "mcb3",
+    "at": [
+     -430,
+     -330
+    ]
+   },
+   "Q2": {
+    "type": "mcb1",
+    "at": [
+     -370,
+     -330
+    ],
+    "params": {
+     "amps": 4.0
+    }
+   },
+   "G1": {
+    "type": "psu24",
+    "at": [
+     -300,
+     -330
+    ]
+   },
+   "K1": {
+    "type": "contactor",
+    "at": [
+     -430,
+     0
+    ]
+   },
+   "F1": {
+    "type": "overload_relay",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "M1": {
+    "type": "motor3",
+    "at": [
+     380,
+     330
+    ]
+   },
+   "H1": {
+    "type": "pilot_lamp",
+    "at": [
+     -220,
+     330
+    ]
+   },
+   "S1": {
+    "type": "pb_start",
+    "at": [
+     -480,
+     330
+    ]
+   },
+   "S2": {
+    "type": "pb_stop",
+    "at": [
+     -400,
+     330
+    ]
+   },
+   "S3": {
+    "type": "estop",
+    "at": [
+     -310,
+     330
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L1",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "X1.L2",
+    "Q1.3",
+    "red"
+   ],
+   [
+    "X1.L3",
+    "Q1.5",
+    "red"
+   ],
+   [
+    "X1.L1",
+    "Q2.1",
+    "red"
+   ],
+   [
+    "Q2.2",
+    "G1.L",
+    "red"
+   ],
+   [
+    "X1.N",
+    "G1.N",
+    "blue"
+   ],
+   [
+    "Q1.2",
+    "K1.1",
+    "black"
+   ],
+   [
+    "Q1.4",
+    "K1.3",
+    "black"
+   ],
+   [
+    "Q1.6",
+    "K1.5",
+    "black"
+   ],
+   [
+    "K1.2",
+    "F1.1",
+    "black"
+   ],
+   [
+    "K1.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K1.6",
+    "F1.5",
+    "black"
+   ],
+   [
+    "F1.2",
+    "M1.U",
+    "black"
+   ],
+   [
+    "F1.4",
+    "M1.V",
+    "black"
+   ],
+   [
+    "F1.6",
+    "M1.W",
+    "black"
+   ],
+   [
+    "X1.PE",
+    "M1.PE",
+    "green"
+   ],
+   [
+    "G1.+V",
+    "S3.11",
+    "red"
+   ],
+   [
+    "S3.12",
+    "F1.95",
+    "red"
+   ],
+   [
+    "F1.96",
+    "S2.11",
+    "red"
+   ],
+   [
+    "S2.12",
+    "S1.13",
+    "red"
+   ],
+   [
+    "S1.14",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "K1.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K1.13",
+    "S1.13",
+    "orange"
+   ],
+   [
+    "K1.14",
+    "S1.14",
+    "orange"
+   ],
+   [
+    "H1.X1",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "H1.X2",
+    "K1.A2",
+    "blue"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "Q2",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "press",
+    "S2",
+    0.3
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "ctl",
+    "S3",
+    "latched",
+    true
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "ctl",
+    "S3",
+    "latched",
+    false
+   ],
+   [
+    "wait",
+    3
+   ]
+  ]
+ },
+ "l5_plc": {
+  "parts": {
+   "X1": {
+    "type": "supply_3ph",
+    "at": [
+     -540,
+     -330
+    ]
+   },
+   "Q1": {
+    "type": "mcb3",
+    "at": [
+     -430,
+     -330
+    ]
+   },
+   "Q2": {
+    "type": "mcb1",
+    "at": [
+     -370,
+     -330
+    ],
+    "params": {
+     "amps": 4.0
+    }
+   },
+   "G1": {
+    "type": "psu24",
+    "at": [
+     -300,
+     -330
+    ]
+   },
+   "A1": {
+    "type": "plc",
+    "at": [
+     -120,
+     -330
+    ]
+   },
+   "K1": {
+    "type": "contactor",
+    "at": [
+     -430,
+     0
+    ]
+   },
+   "F1": {
+    "type": "overload_relay",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "M1": {
+    "type": "motor3",
+    "at": [
+     380,
+     330
+    ]
+   },
+   "H1": {
+    "type": "pilot_lamp",
+    "at": [
+     -220,
+     330
+    ]
+   },
+   "H2": {
+    "type": "pilot_lamp",
+    "at": [
+     -150,
+     330
+    ],
+    "params": {
+     "color": "red"
+    }
+   },
+   "S1": {
+    "type": "pb_start",
+    "at": [
+     -480,
+     330
+    ]
+   },
+   "S2": {
+    "type": "pb_stop",
+    "at": [
+     -400,
+     330
+    ]
+   },
+   "S3": {
+    "type": "estop",
+    "at": [
+     -310,
+     330
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L1",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "X1.L2",
+    "Q1.3",
+    "red"
+   ],
+   [
+    "X1.L3",
+    "Q1.5",
+    "red"
+   ],
+   [
+    "X1.L1",
+    "Q2.1",
+    "red"
+   ],
+   [
+    "Q2.2",
+    "G1.L",
+    "red"
+   ],
+   [
+    "X1.N",
+    "G1.N",
+    "blue"
+   ],
+   [
+    "Q1.2",
+    "K1.1",
+    "black"
+   ],
+   [
+    "Q1.4",
+    "K1.3",
+    "black"
+   ],
+   [
+    "Q1.6",
+    "K1.5",
+    "black"
+   ],
+   [
+    "K1.2",
+    "F1.1",
+    "black"
+   ],
+   [
+    "K1.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K1.6",
+    "F1.5",
+    "black"
+   ],
+   [
+    "F1.2",
+    "M1.U",
+    "black"
+   ],
+   [
+    "F1.4",
+    "M1.V",
+    "black"
+   ],
+   [
+    "F1.6",
+    "M1.W",
+    "black"
+   ],
+   [
+    "X1.PE",
+    "M1.PE",
+    "green"
+   ],
+   [
+    "G1.+V",
+    "A1.24V",
+    "red"
+   ],
+   [
+    "G1.-V",
+    "A1.0V",
+    "blue"
+   ],
+   [
+    "G1.-V",
+    "A1.1M",
+    "blue"
+   ],
+   [
+    "G1.+V",
+    "S1.13",
+    "red"
+   ],
+   [
+    "S1.14",
+    "A1.I0",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S2.11",
+    "red"
+   ],
+   [
+    "S2.12",
+    "A1.I1",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.11",
+    "red"
+   ],
+   [
+    "S3.12",
+    "A1.I2",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.21",
+    "red"
+   ],
+   [
+    "S3.22",
+    "F1.95",
+    "red"
+   ],
+   [
+    "F1.96",
+    "A1.1L",
+    "red"
+   ],
+   [
+    "A1.Q0",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "K1.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "A1.Q1",
+    "H2.X1",
+    "orange"
+   ],
+   [
+    "H2.X2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K1.13",
+    "G1.+V",
+    "red"
+   ],
+   [
+    "K1.14",
+    "H1.X1",
+    "orange"
+   ],
+   [
+    "H1.X2",
+    "G1.-V",
+    "blue"
+   ]
+  ],
+  "ladders": {
+   "A1": "res://data/projects/examples/start_stop.ladder"
+  },
+  "steps": [
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "Q2",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "ctl",
+    "A1",
+    "run",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "press",
+    "S2",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "ctl",
+    "S3",
+    "latched",
+    true
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "ctl",
+    "S3",
+    "latched",
+    false
+   ],
+   [
+    "wait",
+    3
+   ]
+  ]
+ },
+ "l5_reversing": {
+  "parts": {
+   "X1": {
+    "type": "supply_3ph",
+    "at": [
+     -540,
+     -330
+    ]
+   },
+   "Q1": {
+    "type": "mcb3",
+    "at": [
+     -430,
+     -330
+    ]
+   },
+   "Q2": {
+    "type": "mcb1",
+    "at": [
+     -370,
+     -330
+    ],
+    "params": {
+     "amps": 4.0
+    }
+   },
+   "G1": {
+    "type": "psu24",
+    "at": [
+     -300,
+     -330
+    ]
+   },
+   "K1": {
+    "type": "contactor",
+    "at": [
+     -430,
+     0
+    ]
+   },
+   "K2": {
+    "type": "contactor",
+    "at": [
+     -330,
+     0
+    ]
+   },
+   "F1": {
+    "type": "overload_relay",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "M1": {
+    "type": "motor3",
+    "at": [
+     380,
+     330
+    ]
+   },
+   "S4": {
+    "type": "pb_start",
+    "at": [
+     -230,
+     330
+    ]
+   },
+   "S1": {
+    "type": "pb_start",
+    "at": [
+     -480,
+     330
+    ]
+   },
+   "S2": {
+    "type": "pb_stop",
+    "at": [
+     -400,
+     330
+    ]
+   },
+   "S3": {
+    "type": "estop",
+    "at": [
+     -310,
+     330
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L1",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "X1.L2",
+    "Q1.3",
+    "red"
+   ],
+   [
+    "X1.L3",
+    "Q1.5",
+    "red"
+   ],
+   [
+    "X1.L1",
+    "Q2.1",
+    "red"
+   ],
+   [
+    "Q2.2",
+    "G1.L",
+    "red"
+   ],
+   [
+    "X1.N",
+    "G1.N",
+    "blue"
+   ],
+   [
+    "Q1.2",
+    "K1.1",
+    "black"
+   ],
+   [
+    "Q1.4",
+    "K1.3",
+    "black"
+   ],
+   [
+    "Q1.6",
+    "K1.5",
+    "black"
+   ],
+   [
+    "K1.2",
+    "F1.1",
+    "black"
+   ],
+   [
+    "K1.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K1.6",
+    "F1.5",
+    "black"
+   ],
+   [
+    "K1.1",
+    "K2.1",
+    "black"
+   ],
+   [
+    "K1.3",
+    "K2.3",
+    "black"
+   ],
+   [
+    "K1.5",
+    "K2.5",
+    "black"
+   ],
+   [
+    "K2.2",
+    "F1.5",
+    "black"
+   ],
+   [
+    "K2.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K2.6",
+    "F1.1",
+    "black"
+   ],
+   [
+    "F1.2",
+    "M1.U",
+    "black"
+   ],
+   [
+    "F1.4",
+    "M1.V",
+    "black"
+   ],
+   [
+    "F1.6",
+    "M1.W",
+    "black"
+   ],
+   [
+    "X1.PE",
+    "M1.PE",
+    "green"
+   ],
+   [
+    "G1.+V",
+    "S3.11",
+    "red"
+   ],
+   [
+    "S3.12",
+    "F1.95",
+    "red"
+   ],
+   [
+    "F1.96",
+    "S2.11",
+    "red"
+   ],
+   [
+    "S2.12",
+    "S1.13",
+    "red"
+   ],
+   [
+    "S2.12",
+    "S4.13",
+    "red"
+   ],
+   [
+    "S1.14",
+    "K2.21",
+    "orange"
+   ],
+   [
+    "K2.22",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "S4.14",
+    "K1.21",
+    "orange"
+   ],
+   [
+    "K1.22",
+    "K2.A1",
+    "orange"
+   ],
+   [
+    "K1.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K2.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K1.13",
+    "S1.13",
+    "orange"
+   ],
+   [
+    "K1.14",
+    "S1.14",
+    "orange"
+   ],
+   [
+    "K2.13",
+    "S4.13",
+    "orange"
+   ],
+   [
+    "K2.14",
+    "S4.14",
+    "orange"
+   ]
+  ],
+  "steps": [
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "Q2",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "press",
+    "S2",
+    0.3
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "press",
+    "S4",
+    0.3
+   ],
+   [
+    "wait",
+    4
+   ]
+  ]
+ },
+ "l5_panel": {
+  "parts": {
+   "X1": {
+    "type": "supply_3ph",
+    "at": [
+     -540,
+     -330
+    ]
+   },
+   "Q1": {
+    "type": "mcb3",
+    "at": [
+     -430,
+     -330
+    ]
+   },
+   "Q2": {
+    "type": "mcb1",
+    "at": [
+     -370,
+     -330
+    ],
+    "params": {
+     "amps": 4.0
+    }
+   },
+   "G1": {
+    "type": "psu24",
+    "at": [
+     -300,
+     -330
+    ]
+   },
+   "A1": {
+    "type": "plc",
+    "at": [
+     -120,
+     -330
+    ]
+   },
+   "K1": {
+    "type": "contactor",
+    "at": [
+     -430,
+     0
+    ]
+   },
+   "F1": {
+    "type": "overload_relay",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "M1": {
+    "type": "motor3",
+    "at": [
+     380,
+     330
+    ]
+   },
+   "H1": {
+    "type": "pilot_lamp",
+    "at": [
+     -220,
+     330
+    ]
+   },
+   "H2": {
+    "type": "pilot_lamp",
+    "at": [
+     -150,
+     330
+    ],
+    "params": {
+     "color": "red"
+    }
+   },
+   "S1": {
+    "type": "pb_start",
+    "at": [
+     -480,
+     330
+    ]
+   },
+   "S2": {
+    "type": "pb_stop",
+    "at": [
+     -400,
+     330
+    ]
+   },
+   "S3": {
+    "type": "estop",
+    "at": [
+     -310,
+     330
+    ]
+   },
+   "B1": {
+    "type": "prox_sensor",
+    "at": [
+     100,
+     330
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L1",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "X1.L2",
+    "Q1.3",
+    "red"
+   ],
+   [
+    "X1.L3",
+    "Q1.5",
+    "red"
+   ],
+   [
+    "X1.L1",
+    "Q2.1",
+    "red"
+   ],
+   [
+    "Q2.2",
+    "G1.L",
+    "red"
+   ],
+   [
+    "X1.N",
+    "G1.N",
+    "blue"
+   ],
+   [
+    "Q1.2",
+    "K1.1",
+    "black"
+   ],
+   [
+    "Q1.4",
+    "K1.3",
+    "black"
+   ],
+   [
+    "Q1.6",
+    "K1.5",
+    "black"
+   ],
+   [
+    "K1.2",
+    "F1.1",
+    "black"
+   ],
+   [
+    "K1.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K1.6",
+    "F1.5",
+    "black"
+   ],
+   [
+    "F1.2",
+    "M1.U",
+    "black"
+   ],
+   [
+    "F1.4",
+    "M1.V",
+    "black"
+   ],
+   [
+    "F1.6",
+    "M1.W",
+    "black"
+   ],
+   [
+    "X1.PE",
+    "M1.PE",
+    "green"
+   ],
+   [
+    "G1.+V",
+    "A1.24V",
+    "red"
+   ],
+   [
+    "G1.-V",
+    "A1.0V",
+    "blue"
+   ],
+   [
+    "G1.-V",
+    "A1.1M",
+    "blue"
+   ],
+   [
+    "G1.+V",
+    "S1.13",
+    "red"
+   ],
+   [
+    "S1.14",
+    "A1.I0",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S2.11",
+    "red"
+   ],
+   [
+    "S2.12",
+    "A1.I1",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.11",
+    "red"
+   ],
+   [
+    "S3.12",
+    "A1.I2",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.21",
+    "red"
+   ],
+   [
+    "S3.22",
+    "F1.95",
+    "red"
+   ],
+   [
+    "F1.96",
+    "A1.1L",
+    "red"
+   ],
+   [
+    "A1.Q0",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "K1.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "A1.Q1",
+    "H2.X1",
+    "orange"
+   ],
+   [
+    "H2.X2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K1.13",
+    "G1.+V",
+    "red"
+   ],
+   [
+    "K1.14",
+    "H1.X1",
+    "orange"
+   ],
+   [
+    "H1.X2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "G1.+V",
+    "B1.BN",
+    "red"
+   ],
+   [
+    "B1.BU",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "B1.BK",
+    "A1.I3",
+    "yellow"
+   ]
+  ],
+  "ladders": {
+   "A1": "res://data/projects/examples/conveyor_counter.ladder"
+  },
+  "steps": [
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "Q2",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "ctl",
+    "A1",
+    "run",
+    true
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l5_trouble_starter": {
+  "fix": [
+   [
+    [
+     "wire",
+     "K1.14",
+     "S1.14"
+    ]
+   ],
+   [
+    [
+     "unwire",
+     "K1.13",
+     "S1.14"
+    ],
+    [
+     "wire",
+     "K1.13",
+     "S1.13"
+    ]
+   ],
+   [
+    [
+     "wire",
+     "Q1.6",
+     "K1.5"
+    ],
+    [
+     "press",
+     "F1:reset",
+     0.3
+    ]
+   ],
+   [
+    [
+     "ctl",
+     "S3",
+     "latched",
+     false
+    ]
+   ],
+   [
+    [
+     "param",
+     "F1",
+     "amps",
+     3.6
+    ],
+    [
+     "press",
+     "F1:reset",
+     0.3
+    ]
+   ]
+  ],
+  "try": [
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    14
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    14
+   ],
+   [
+    "press",
+    "S2",
+    0.3
+   ],
+   [
+    "wait",
+    5
+   ]
+  ]
+ },
+ "l5_trouble_plc": {
+  "fix": [
+   [
+    [
+     "ladder",
+     "A1",
+     "res://data/projects/examples/start_stop.ladder"
+    ]
+   ],
+   [
+    [
+     "ladder",
+     "A1",
+     "res://data/projects/examples/start_stop.ladder"
+    ]
+   ],
+   [
+    [
+     "wire",
+     "G1.-V",
+     "A1.1M"
+    ]
+   ],
+   [
+    [
+     "wire",
+     "A1.Q0",
+     "K1.A1"
+    ]
+   ]
+  ],
+  "try": [
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    3
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "press",
+    "S2",
+    0.3
+   ],
+   [
+    "wait",
+    5
+   ]
+  ]
+ },
+ "l6_smart_home": {
+  "parts": {
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "U2": {
+    "type": "esp32",
+    "at": [
+     -260,
+     160
+    ]
+   },
+   "S1": {
+    "type": "dht22",
+    "at": [
+     100,
+     -60
+    ]
+   },
+   "S2": {
+    "type": "pir",
+    "at": [
+     180,
+     -120
+    ]
+   },
+   "K1": {
+    "type": "relay_module",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "PS1": {
+    "type": "bench_psu",
+    "at": [
+     -420,
+     -120
+    ]
+   },
+   "L1": {
+    "type": "lamp",
+    "at": [
+     300,
+     -60
+    ]
+   }
+  },
+  "wires": [
+   [
+    "U1.VIN",
+    "K1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "K1.GND",
+    "black"
+   ],
+   [
+    "U1.IO26",
+    "K1.IN",
+    "yellow"
+   ],
+   [
+    "PS1.+",
+    "K1.COM",
+    "red"
+   ],
+   [
+    "K1.NO",
+    "L1.1",
+    "red"
+   ],
+   [
+    "L1.2",
+    "PS1.-",
+    "black"
+   ],
+   [
+    "U2.3V3",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U2.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "U2.IO4",
+    "S1.DATA",
+    "green"
+   ],
+   [
+    "U2.VIN",
+    "S2.VCC",
+    "red"
+   ],
+   [
+    "U2.GND",
+    "S2.GND",
+    "black"
+   ],
+   [
+    "S2.OUT",
+    "U2.IO14",
+    "green"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/11_smart_light.ino",
+    "replace": {}
+   },
+   "U2": {
+    "file": "res://data/projects/examples/09_temperature_mqtt.ino",
+    "replace": {
+     "home/livingroom/temperature": "home/climate/temperature",
+     "  delay(20);": "  static bool last = false;\n  bool now = digitalRead(14) == HIGH;\n  if (now != last) { last = now; mqtt.publish(\"home/security/motion\", now ? \"MOTION\" : \"CLEAR\"); }\n  delay(20);"
+    }
+   }
+  },
+  "steps": [
+   [
+    "env",
+    "motion",
+    0.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "volts",
+    12.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "limit",
+    2.0
+   ],
+   [
+    "ctl",
+    "PS1",
+    "output",
+    true
+   ],
+   [
+    "widget",
+    {
+     "type": "graph",
+     "title": "T",
+     "topic": "home/climate/temperature"
+    }
+   ],
+   [
+    "widget",
+    {
+     "type": "lamp",
+     "title": "L",
+     "topic": "home/lamp/state"
+    }
+   ],
+   [
+    "wait",
+    10
+   ],
+   [
+    "pub",
+    "home/lamp/set",
+    "ON"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "pub",
+    "home/lamp/set",
+    "OFF"
+   ],
+   [
+    "env",
+    "motion",
+    1.0
+   ],
+   [
+    "wait",
+    6
+   ]
+  ]
+ },
+ "l6_monitoring": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "S1": {
+    "type": "dht22",
+    "at": [
+     100,
+     -60
+    ]
+   },
+   "S2": {
+    "type": "light_sensor",
+    "at": [
+     160,
+     -60
+    ]
+   },
+   "BZ1": {
+    "type": "buzzer",
+    "hole": "c10",
+    "params": {
+     "type": "Active"
+    }
+   }
+  },
+  "wires": [
+   [
+    "U1.3V3",
+    "BB1.tp1",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "BB1.tn1",
+    "black"
+   ],
+   [
+    "BB1.tp5",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "BB1.tn5",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "U1.IO4",
+    "S1.DATA",
+    "green"
+   ],
+   [
+    "BB1.tp8",
+    "S2.VCC",
+    "red"
+   ],
+   [
+    "BB1.tn8",
+    "S2.GND",
+    "black"
+   ],
+   [
+    "S2.AO",
+    "U1.IO34",
+    "green"
+   ],
+   [
+    "U1.IO25",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a13",
+    "BB1.tn12",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/15_weather_node.ino",
+    "replace": {
+     "station/%s": "museum/hall1/%s",
+     "  dht.begin();": "  dht.begin(); pinMode(25, OUTPUT);",
+     "    send(\"temperature\", t);": "    send(\"temperature\", t);\n    static int last = -1;\n    int hot = t > 30.0 ? 1 : 0;\n    digitalWrite(25, hot);\n    if (hot != last) { last = hot; mqtt.publish(\"museum/hall1/alarm\", hot ? \"ON\" : \"OFF\"); }"
+    }
+   }
+  },
+  "steps": [
+   [
+    "widget",
+    {
+     "type": "graph",
+     "title": "T",
+     "topic": "museum/hall1/temperature",
+     "above": 30.0
+    }
+   ],
+   [
+    "env",
+    "temperature",
+    24.0
+   ],
+   [
+    "wait",
+    14
+   ],
+   [
+    "env",
+    "temperature",
+    34.0
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "env",
+    "temperature",
+    24.0
+   ],
+   [
+    "wait",
+    9
+   ]
+  ]
+ },
+ "l6_production": {
+  "parts": {
+   "X1": {
+    "type": "supply_3ph",
+    "at": [
+     -540,
+     -330
+    ]
+   },
+   "Q1": {
+    "type": "mcb3",
+    "at": [
+     -430,
+     -330
+    ]
+   },
+   "Q2": {
+    "type": "mcb1",
+    "at": [
+     -370,
+     -330
+    ],
+    "params": {
+     "amps": 4.0
+    }
+   },
+   "G1": {
+    "type": "psu24",
+    "at": [
+     -300,
+     -330
+    ]
+   },
+   "A1": {
+    "type": "plc",
+    "at": [
+     -120,
+     -330
+    ]
+   },
+   "K1": {
+    "type": "contactor",
+    "at": [
+     -430,
+     0
+    ]
+   },
+   "F1": {
+    "type": "overload_relay",
+    "at": [
+     -200,
+     0
+    ]
+   },
+   "M1": {
+    "type": "motor3",
+    "at": [
+     380,
+     330
+    ]
+   },
+   "H1": {
+    "type": "pilot_lamp",
+    "at": [
+     -220,
+     330
+    ]
+   },
+   "H2": {
+    "type": "pilot_lamp",
+    "at": [
+     -150,
+     330
+    ],
+    "params": {
+     "color": "red"
+    }
+   },
+   "S1": {
+    "type": "pb_start",
+    "at": [
+     -480,
+     330
+    ]
+   },
+   "S2": {
+    "type": "pb_stop",
+    "at": [
+     -400,
+     330
+    ]
+   },
+   "S3": {
+    "type": "estop",
+    "at": [
+     -310,
+     330
+    ]
+   },
+   "B1": {
+    "type": "prox_sensor",
+    "at": [
+     100,
+     330
+    ]
+   }
+  },
+  "wires": [
+   [
+    "X1.L1",
+    "Q1.1",
+    "red"
+   ],
+   [
+    "X1.L2",
+    "Q1.3",
+    "red"
+   ],
+   [
+    "X1.L3",
+    "Q1.5",
+    "red"
+   ],
+   [
+    "X1.L1",
+    "Q2.1",
+    "red"
+   ],
+   [
+    "Q2.2",
+    "G1.L",
+    "red"
+   ],
+   [
+    "X1.N",
+    "G1.N",
+    "blue"
+   ],
+   [
+    "Q1.2",
+    "K1.1",
+    "black"
+   ],
+   [
+    "Q1.4",
+    "K1.3",
+    "black"
+   ],
+   [
+    "Q1.6",
+    "K1.5",
+    "black"
+   ],
+   [
+    "K1.2",
+    "F1.1",
+    "black"
+   ],
+   [
+    "K1.4",
+    "F1.3",
+    "black"
+   ],
+   [
+    "K1.6",
+    "F1.5",
+    "black"
+   ],
+   [
+    "F1.2",
+    "M1.U",
+    "black"
+   ],
+   [
+    "F1.4",
+    "M1.V",
+    "black"
+   ],
+   [
+    "F1.6",
+    "M1.W",
+    "black"
+   ],
+   [
+    "X1.PE",
+    "M1.PE",
+    "green"
+   ],
+   [
+    "G1.+V",
+    "A1.24V",
+    "red"
+   ],
+   [
+    "G1.-V",
+    "A1.0V",
+    "blue"
+   ],
+   [
+    "G1.-V",
+    "A1.1M",
+    "blue"
+   ],
+   [
+    "G1.+V",
+    "S1.13",
+    "red"
+   ],
+   [
+    "S1.14",
+    "A1.I0",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S2.11",
+    "red"
+   ],
+   [
+    "S2.12",
+    "A1.I1",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.11",
+    "red"
+   ],
+   [
+    "S3.12",
+    "A1.I2",
+    "orange"
+   ],
+   [
+    "G1.+V",
+    "S3.21",
+    "red"
+   ],
+   [
+    "S3.22",
+    "F1.95",
+    "red"
+   ],
+   [
+    "F1.96",
+    "A1.1L",
+    "red"
+   ],
+   [
+    "A1.Q0",
+    "K1.A1",
+    "orange"
+   ],
+   [
+    "K1.A2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "A1.Q1",
+    "H2.X1",
+    "orange"
+   ],
+   [
+    "H2.X2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "K1.13",
+    "G1.+V",
+    "red"
+   ],
+   [
+    "K1.14",
+    "H1.X1",
+    "orange"
+   ],
+   [
+    "H1.X2",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "G1.+V",
+    "B1.BN",
+    "red"
+   ],
+   [
+    "B1.BU",
+    "G1.-V",
+    "blue"
+   ],
+   [
+    "B1.BK",
+    "A1.I3",
+    "yellow"
+   ]
+  ],
+  "ladders": {
+   "A1": "res://tests/fixtures/production.ladder"
+  },
+  "steps": [
+   [
+    "ctl",
+    "Q1",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "Q2",
+    "on",
+    true
+   ],
+   [
+    "ctl",
+    "X1",
+    "power",
+    true
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "ctl",
+    "A1",
+    "run",
+    true
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "press",
+    "S1",
+    0.3
+   ],
+   [
+    "wait",
+    7
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    1.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "env",
+    "part",
+    0.0
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "wait",
+    2
+   ]
+  ]
+ },
+ "l6_network": {
+  "parts": {
+   "BB1": {
+    "type": "breadboard",
+    "at": [
+     0,
+     60
+    ]
+   },
+   "U1": {
+    "type": "esp32",
+    "at": [
+     -260,
+     60
+    ]
+   },
+   "U2": {
+    "type": "esp32",
+    "at": [
+     -260,
+     160
+    ]
+   },
+   "S1": {
+    "type": "dht22",
+    "at": [
+     100,
+     -60
+    ]
+   },
+   "S2": {
+    "type": "gas_mq2",
+    "at": [
+     180,
+     -60
+    ]
+   },
+   "R1": {
+    "type": "resistor",
+    "hole": "c10",
+    "params": {
+     "ohms": 10000.0
+    }
+   },
+   "R2": {
+    "type": "resistor",
+    "hole": "b14",
+    "params": {
+     "ohms": 15000.0
+    }
+   }
+  },
+  "wires": [
+   [
+    "U1.3V3",
+    "S1.VCC",
+    "red"
+   ],
+   [
+    "U1.GND",
+    "S1.GND",
+    "black"
+   ],
+   [
+    "U1.IO4",
+    "S1.DATA",
+    "green"
+   ],
+   [
+    "U2.VIN",
+    "S2.VCC",
+    "red"
+   ],
+   [
+    "U2.GND",
+    "S2.GND",
+    "black"
+   ],
+   [
+    "S2.AO",
+    "BB1.a10",
+    "yellow"
+   ],
+   [
+    "BB1.a14",
+    "U2.IO35",
+    "green"
+   ],
+   [
+    "BB1.a18",
+    "U2.GND2",
+    "black"
+   ]
+  ],
+  "programs": {
+   "U1": {
+    "file": "res://data/projects/examples/09_temperature_mqtt.ino",
+    "replace": {
+     "home/livingroom/temperature": "net/node1/temperature"
+    }
+   },
+   "U2": {
+    "file": "res://data/projects/examples/15_weather_node.ino",
+    "replace": {
+     "station/%s": "net/node2/%s"
+    }
+   }
+  },
+  "steps": [
+   [
+    "widget",
+    {
+     "type": "graph",
+     "title": "N1",
+     "topic": "net/node1/temperature"
+    }
+   ],
+   [
+    "widget",
+    {
+     "type": "log",
+     "title": "All",
+     "topic": "net/#"
+    }
+   ],
+   [
+    "widget",
+    {
+     "type": "value",
+     "title": "Gas",
+     "topic": "net/node2/gas"
+    }
+   ],
+   [
+    "wait",
+    16
+   ]
+  ]
+ }
+}

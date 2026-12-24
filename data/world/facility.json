@@ -1,0 +1,26 @@
+{
+ "height": 3.2, "wall": 0.16,
+ "rooms": [
+  {"id":"corridor","name":"Main corridor","rect":[0,-1.4,40,1.4],"floor":"floor_vinyl"},
+  {"id":"reception","name":"Reception","rect":[0,-9.4,8,-1.4],"floor":"floor_vinyl"},
+  {"id":"classroom","name":"Electrical classroom","rect":[8,-9.4,17,-1.4],"floor":"floor_vinyl"},
+  {"id":"basic_lab","name":"Basic electronics laboratory","rect":[17,-9.4,26,-1.4],"floor":"floor_vinyl"},
+  {"id":"advanced_lab","name":"Advanced electronics laboratory","rect":[26,-9.4,34,-1.4],"floor":"floor_vinyl"},
+  {"id":"storage","name":"Equipment storage","rect":[34,-9.4,40,-1.4],"floor":"floor_epoxy"},
+  {"id":"presentation","name":"Project presentation area","rect":[0,1.4,10,9.4],"floor":"floor_carpet"},
+  {"id":"computer_room","name":"Computer workstation room","rect":[10,1.4,17,9.4],"floor":"floor_carpet"},
+  {"id":"iot_lab","name":"IoT development laboratory","rect":[17,1.4,25,9.4],"floor":"floor_vinyl"},
+  {"id":"installation","name":"Electrical installation training","rect":[25,1.4,31,9.4],"floor":"floor_epoxy"},
+  {"id":"industrial","name":"Industrial automation workshop","rect":[31,1.4,40,9.4],"floor":"floor_epoxy"}
+ ],
+ "walls": [
+  {"axis":"x","at":-9.4,"from":0,"to":40,"open":[["w",1.2,3.0],["w",4.6,6.4],["w",9.2,11.0],["w",12.0,13.8],["w",14.6,16.4],["w",18.2,20.0],["w",21.0,22.8],["w",23.6,25.4],["w",27.0,28.8],["w",30.6,32.4]]},
+  {"axis":"x","at":9.4,"from":0,"to":40,"open":[["w",1.0,2.8],["w",4.0,5.8],["w",7.2,9.0],["w",11.0,12.8],["w",14.2,16.0],["w",18.0,19.8],["w",21.6,23.4],["w",27.0,28.8],["w",32.4,34.2],["w",36.0,37.8]]},
+  {"axis":"z","at":0,"from":-9.4,"to":9.4,"open":[["e",-1.0,1.0],["w",-6.6,-4.2]]},
+  {"axis":"z","at":40,"from":-9.4,"to":9.4,"open":[["w",-0.8,0.8]]},
+  {"axis":"x","at":-1.4,"from":0,"to":40,"open":[["o",2.4,5.6],["d",9.0,10.1],["g",11.4,14.6],["d",18.0,19.1],["g",20.6,24.6],["d",27.0,28.1],["g",29.4,32.8],["d",35.6,36.7]]},
+  {"axis":"x","at":1.4,"from":0,"to":40,"open":[["o",3.4,6.6],["d",11.0,12.1],["g",13.2,16.2],["d",18.0,19.1],["g",20.4,24.0],["d",26.0,27.1],["g",28.2,30.4],["d",32.4,34.2],["g",35.4,39.0]]},
+  {"axis":"z","at":8,"from":-9.4,"to":-1.4,"open":[]}, {"axis":"z","at":17,"from":-9.4,"to":-1.4,"open":[]}, {"axis":"z","at":26,"from":-9.4,"to":-1.4,"open":[]}, {"axis":"z","at":34,"from":-9.4,"to":-1.4,"open":[]},
+  {"axis":"z","at":10,"from":1.4,"to":9.4,"open":[]}, {"axis":"z","at":17,"from":1.4,"to":9.4,"open":[]}, {"axis":"z","at":25,"from":1.4,"to":9.4,"open":[]}, {"axis":"z","at":31,"from":1.4,"to":9.4,"open":[]}
+ ]
+}

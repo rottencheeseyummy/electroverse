@@ -1,0 +1,33 @@
+[
+ {
+  "id": "system_design",
+  "title": "Designing a system",
+  "level": 6,
+  "pages": [
+   "# From the request to the system\n1. **Requirements:** What must the system do? What must never happen?\n2. **Division:** sensors, control, actuators, communication, operation\n3. **Interfaces:** voltage levels, pins, topics, messages. Write them down.\n4. **Build step by step** and test each part alone.\n5. **Test of the whole**, including faults: sensor removed, network down, power failure.",
+   "# Good practice\n- A clear topic hierarchy: site/room/device/quantity\n- Commands and states separated\n- A local function that works without the network\n- Limits and alarms with hysteresis\n- Separate supplies for motors and electronics, with a common ground\n- Names for pins at the top of the program\n\nThe presentation area evaluates your project: wiring, protection, program and communication."
+  ],
+  "quiz": [
+   {
+    "q": "What should happen to the local alarm when the network fails?",
+    "options": [
+     "It stops too",
+     "It keeps working",
+     "It restarts the router"
+    ],
+    "answer": 1,
+    "why": "Safety functions must not depend on the network."
+   },
+   {
+    "q": "Why test each part alone first?",
+    "options": [
+     "It saves parts",
+     "Faults are easier to find",
+     "The program gets shorter"
+    ],
+    "answer": 1,
+    "why": "With a small search area the cause is quickly found."
+   }
+  ]
+ }
+]

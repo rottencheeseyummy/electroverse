@@ -1,0 +1,129 @@
+[
+ {
+  "id": "volt_amp_ohm",
+  "title": "Voltage, current and resistance",
+  "level": 1,
+  "pages": [
+   "# Voltage, current and resistance\nThree quantities describe every circuit.\n\n| Quantity | Symbol | Unit | Meaning |\n|---|---|---|---|\n| Voltage | U | volt (V) | the drive: the difference between two points |\n| Current | I | ampere (A) | the charge that flows per second |\n| Resistance | R | ohm (Ω) | how strongly a part hinders the current |\n\nA voltage exists **between** two points. A current flows **through** a part. This is why a voltmeter is connected across and an ammeter in series.",
+   "# Ohm's law\nThe current rises with the voltage and falls with the resistance:\n\n**U = R · I**, **I = U / R**, **R = U / I**\n\nExample: 5 V across 1 kΩ gives 5 V / 1000 Ω = 0.005 A = **5 mA**.\n\n- Double the voltage: double the current.\n- Double the resistance: half the current.\n\n> Pay attention to the prefixes: 1 kΩ = 1000 Ω, 1 mA = 0.001 A.",
+   "# The closed circuit\nCurrent only flows if there is a complete path from the plus terminal through the load back to the minus terminal.\n\n- **Open circuit:** the path is interrupted. No current flows, and the full voltage appears at the gap.\n- **Short circuit:** the source is bridged almost without resistance. The current becomes as high as the source allows.\n\nA power supply with a current limit protects your circuit from both your mistakes and mine."
+  ],
+  "quiz": [
+   {
+    "q": "What current flows through 220 Ω at 3.3 V?",
+    "options": [
+     "1.5 mA",
+     "15 mA",
+     "66 mA",
+     "0.73 A"
+    ],
+    "answer": 1,
+    "why": "I = 3.3 V / 220 Ω = 0.015 A."
+   },
+   {
+    "q": "How is a voltmeter connected?",
+    "options": [
+     "In series with the load",
+     "Across the two points",
+     "Only at the plus terminal"
+    ],
+    "answer": 1,
+    "why": "A voltage always exists between two points."
+   },
+   {
+    "q": "What do you measure across an open switch in a circuit with a 9 V battery?",
+    "options": [
+     "0 V",
+     "4.5 V",
+     "9 V"
+    ],
+    "answer": 2,
+    "why": "No current flows, so no voltage drops at the load. The full voltage lies across the gap."
+   }
+  ]
+ },
+ {
+  "id": "series_parallel",
+  "title": "Series and parallel circuits",
+  "level": 1,
+  "pages": [
+   "# Series circuit\nAll parts lie one after the other.\n\n- The **current** is the same everywhere.\n- The **voltages** add up: U = U1 + U2\n- The resistances add up: R = R1 + R2\n\nTwo resistors in series form a **voltage divider**: U2 = U · R2 / (R1 + R2).",
+   "# Parallel circuit\nAll parts lie between the same two points.\n\n- The **voltage** is the same everywhere.\n- The **currents** add up: I = I1 + I2\n- The total resistance is smaller than the smallest single one: 1/R = 1/R1 + 1/R2\n\nTwo equal resistors in parallel have half the resistance.",
+   "# The breadboard\nThe holes a to e of one column are connected inside, and so are f to j. The rails at the edge run lengthwise.\n\n- Parts **in series** share one column at one lead.\n- Parts **in parallel** share columns at both leads.\n- Both leads in one column: the part is shorted."
+  ],
+  "quiz": [
+   {
+    "q": "Two 1 kΩ resistors are connected in parallel. What is the total resistance?",
+    "options": [
+     "2 kΩ",
+     "1 kΩ",
+     "500 Ω"
+    ],
+    "answer": 2,
+    "why": "Two equal resistors in parallel have half the value."
+   },
+   {
+    "q": "A divider of 1 kΩ (top) and 2 kΩ (bottom) is connected to 6 V. What is the output voltage?",
+    "options": [
+     "2 V",
+     "3 V",
+     "4 V"
+    ],
+    "answer": 2,
+    "why": "6 V · 2 / (1 + 2) = 4 V."
+   },
+   {
+    "q": "Which holes are connected?",
+    "options": [
+     "a10 and a11",
+     "a10 and e10",
+     "e10 and f10"
+    ],
+    "answer": 1,
+    "why": "a to e of one column belong together. The channel separates e and f."
+   }
+  ]
+ },
+ {
+  "id": "power_safety",
+  "title": "Power, heat and safety",
+  "level": 1,
+  "pages": [
+   "# Electrical power\n**P = U · I**, unit watt (W). With Ohm's law also P = I² · R and P = U² / R.\n\nIn a resistor the whole power becomes heat. A 5 V supply with 1 kΩ gives 25 mW, which is harmless. The same 5 V across 10 Ω give 2.5 W. A normal 0.25 W resistor burns.",
+   "# Protection\n- A **fuse** interrupts the circuit when the current is too high. It protects the wire.\n- The **current limit** of the power supply does the same for your experiments.\n- An **LED** always needs a series resistor: R = (U - UF) / I.\n\nExample for a red LED (UF = 2 V) with 15 mA at 5 V: R = 3 V / 0.015 A = 200 Ω, next value **220 Ω**.",
+   "# Safe working\n1. Build without supply, check, then switch on.\n2. Start with a low current limit.\n3. Switch off before you change anything.\n4. If it smells or gets hot, switch off first and think afterwards.\n\n> Voltages above 50 V AC or 120 V DC are dangerous to life. The mains installations in this building are simulated for exactly that reason."
+  ],
+  "quiz": [
+   {
+    "q": "Which power is converted in a 100 Ω resistor at 5 V?",
+    "options": [
+     "50 mW",
+     "250 mW",
+     "500 mW"
+    ],
+    "answer": 1,
+    "why": "P = U² / R = 25 / 100 = 0.25 W."
+   },
+   {
+    "q": "Why does an LED need a series resistor?",
+    "options": [
+     "To make it brighter",
+     "To limit the current",
+     "To increase its voltage"
+    ],
+    "answer": 1,
+    "why": "Beyond its forward voltage an LED offers almost no resistance."
+   },
+   {
+    "q": "What do you do first when a part smokes?",
+    "options": [
+     "Measure the voltage",
+     "Switch off the supply",
+     "Replace the part"
+    ],
+    "answer": 1,
+    "why": "Remove the energy first."
+   }
+  ]
+ }
+]

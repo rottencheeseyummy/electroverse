@@ -1,0 +1,683 @@
+[
+ {
+  "id": "l1_voltage",
+  "title": "Measure a battery voltage",
+  "level": 1,
+  "kind": "guided",
+  "bench": "basic_a",
+  "context": "Every fault search starts with one question: is there a supply voltage? A voltmeter is always connected across two points, never in series.",
+  "objective": "Place a battery holder, switch it on and measure its voltage with the multimeter.",
+  "needs": {
+   "battery_holder": 1,
+   "multimeter": 1
+  },
+  "expected": "The display settles close to the nominal voltage of the battery pack.",
+  "hints": [
+   "Pick the battery holder and the multimeter from the parts list and click the bench to place them.",
+   "Turn the dial of the meter to V DC, then choose the Meter tool.",
+   "Touch + with the red probe and - with the black probe."
+  ],
+  "xp": 60,
+  "credits": 20,
+  "checks": [
+   {
+    "text": "The battery holder is on the bench and switched on",
+    "expr": "count('battery_holder') > 0 and control('battery_holder', 'power')"
+   },
+   {
+    "text": "The meter is in V DC and both probes touch the battery",
+    "expr": "meter_on('battery_holder') and not is_nan(meter('V DC'))"
+   },
+   {
+    "text": "Type the voltage you read",
+    "expr": "answer_near('v', pin_v('battery_holder', '+', '-'), 0.15)",
+    "after": 1,
+    "latch": true,
+    "ask": {
+     "id": "v",
+     "unit": "V"
+    }
+   }
+  ],
+  "quality": [
+   {
+    "text": "Red probe on the positive pole",
+    "expr": "meter('V DC') > 0",
+    "weight": 20,
+    "why": "A negative sign means that the probes are swapped. It does no harm, but it is easy to misread."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "A voltmeter has an input resistance of 10 MΩ. Connected across the battery it draws less than a microampere, so the measurement does not disturb the circuit."
+ },
+ {
+  "id": "l1_resistance",
+  "title": "Measure an unknown resistor",
+  "level": 1,
+  "kind": "guided",
+  "bench": "basic_a",
+  "context": "The colour code tells the nominal value. The ohmmeter tells the real one. Resistance is measured without any supply connected.",
+  "objective": "A resistor with a worn colour code is plugged into the breadboard. Measure its resistance.",
+  "needs": {
+   "multimeter": 1
+  },
+  "expected": "The meter shows a stable value in kilohms.",
+  "hints": [
+   "Place a multimeter and select OHM.",
+   "Each lead of the resistor sits in its own column. Touch a free hole of each column or the leads themselves.",
+   "The display uses kΩ: 1.00 kΩ is 1000 Ω. You can type 4.7k as an answer."
+  ],
+  "xp": 60,
+  "credits": 20,
+  "checks": [
+   {
+    "text": "The meter is in OHM and both probes touch the resistor",
+    "expr": "meter_on('resistor') and not is_nan(meter('OHM'))"
+   },
+   {
+    "text": "Type the resistance you read",
+    "expr": "answer_near('r', absf(meter('OHM')), 0.03 * absf(meter('OHM')))",
+    "after": 0,
+    "latch": true,
+    "ask": {
+     "id": "r",
+     "unit": "Ω"
+    }
+   }
+  ],
+  "quality": [
+   {
+    "text": "No supply connected during the measurement",
+    "expr": "psu_volts() == 0.0",
+    "weight": 20,
+    "why": "An ohmmeter sends its own small current. A second source in the circuit falsifies the reading."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The ohmmeter sends a known current through the part and measures the voltage. By Ohm's law R = U / I.",
+  "setup": {
+   "parts": {
+    "BB1": {
+     "type": "breadboard",
+     "at": [
+      0,
+      60
+     ]
+    },
+    "R1": {
+     "type": "resistor",
+     "hole": "c20",
+     "params": {
+      "ohms": 3300.0,
+      "tolerance": 5
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "l1_first_led",
+  "title": "Build your first LED circuit",
+  "level": 1,
+  "kind": "graded",
+  "bench": "basic_a",
+  "context": "An LED has almost no resistance of its own once it conducts. Without a series resistor the current rises until the LED burns out.",
+  "objective": "Build a working LED circuit powered by a 5 V DC source and prove it with a voltage measurement at the LED.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "resistor": 1,
+   "led": 1,
+   "multimeter": 1
+  },
+  "expected": "The LED lights with 5 to 20 mA. About 2 V drop across a red LED, the rest across the resistor.",
+  "hints": [
+   "Current flows from + through the resistor and the LED back to -. The order of resistor and LED does not matter.",
+   "The long leg of the LED is the anode and belongs to the positive side.",
+   "R = (5 V - 2 V) / 0.015 A = 200 Ω. The next standard value is 220 Ω.",
+   "Holes a to e of one column are connected. Two leads of the same part must sit in different columns."
+  ],
+  "xp": 90,
+  "credits": 40,
+  "checks": [
+   {
+    "text": "The supply delivers 5 V",
+    "expr": "psu_volts() >= 4.8 and psu_volts() <= 5.2"
+   },
+   {
+    "text": "The LED lights",
+    "expr": "lit('led') >= 1"
+   },
+   {
+    "text": "The LED current is between 5 and 20 mA",
+    "expr": "led_min_ma() >= 5.0 and led_max_ma() <= 20.0"
+   },
+   {
+    "text": "Forward voltage measured at the LED in V DC",
+    "expr": "meter_on('led') and meter_in('V DC', 1.5, 3.8)",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "Series resistor between 150 and 680 Ω",
+    "expr": "param('resistor', 'ohms') >= 150 and param('resistor', 'ohms') <= 680",
+    "weight": 15,
+    "why": "Check the calculation R = (U - UF) / I."
+   },
+   {
+    "text": "Current limit of the supply at most 200 mA",
+    "expr": "control_value('bench_psu', 'limit') <= 0.2",
+    "weight": 10,
+    "why": "A sensible limit protects the circuit if a wire slips."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The resistor sets the current: I = (5 V - UF) / R. The LED voltage hardly changes with the current, so the resistor has to take the difference."
+ },
+ {
+  "id": "l1_ohms_law",
+  "title": "Ohm's law in practice",
+  "level": 1,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "Current, voltage and resistance depend on each other. If two are known, the third is fixed.",
+  "objective": "Let exactly 10 mA flow through a 470 Ω resistor and show it on the ammeter.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "resistor": 1,
+   "multimeter": 1
+  },
+  "expected": "With 470 Ω and 10 mA the supply must deliver U = R · I = 4.7 V.",
+  "hints": [
+   "The ammeter belongs in series: the current has to flow through the meter.",
+   "Leave a gap in the circuit and close it with the two probes. The dial must stand on mA DC.",
+   "U = 470 Ω · 0.010 A."
+  ],
+  "xp": 80,
+  "credits": 30,
+  "checks": [
+   {
+    "text": "A 470 Ω resistor is in the circuit",
+    "expr": "count('resistor') >= 1 and absf(param('resistor', 'ohms') - 470) < 1"
+   },
+   {
+    "text": "The ammeter shows 10 mA (±0.3 mA)",
+    "expr": "meter_in('mA DC', 0.0097, 0.0103)",
+    "hold": 1.0
+   },
+   {
+    "text": "The current flows through the resistor",
+    "expr": "absf(absf(across('resistor')) / param('resistor', 'ohms') - 0.01) < 0.0006"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Current limit set below 100 mA",
+    "expr": "control_value('bench_psu', 'limit') <= 0.1",
+    "weight": 15,
+    "why": "In the ampere ranges the meter is almost a short circuit. A low limit saves its fuse."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The ammeter adds a small resistance of about one ohm. That is why it goes in series and never across a source."
+ },
+ {
+  "id": "l1_divider",
+  "title": "Voltage divider",
+  "level": 1,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "Two resistors in series share the voltage in the ratio of their values. This is how a 5 V signal is adapted to a 3.3 V input.",
+  "objective": "Build a divider that makes 3.3 V out of 5 V and measure the output voltage.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "resistor": 3,
+   "multimeter": 1
+  },
+  "expected": "The voltage at the lower resistor is between 3.2 and 3.4 V.",
+  "hints": [
+   "U2 = U · R2 / (R1 + R2). For 3.3 V, R2 has to be about twice R1.",
+   "1 kΩ on top and 2 kΩ below gives 3.33 V. Two 1 kΩ resistors in series also make 2 kΩ."
+  ],
+  "xp": 90,
+  "credits": 30,
+  "checks": [
+   {
+    "text": "At least two resistors on 5 V",
+    "expr": "count('resistor') >= 2 and psu_volts() >= 4.9 and psu_volts() <= 5.1"
+   },
+   {
+    "text": "The meter shows 3.2 to 3.4 V",
+    "expr": "meter_in('V DC', 3.2, 3.4) and meter_on('resistor')",
+    "hold": 1.0
+   }
+  ],
+  "quality": [
+   {
+    "text": "The divider draws less than 5 mA",
+    "expr": "psu_ma() < 5.0 and psu_ma() > 0.05",
+    "weight": 20,
+    "why": "Small resistors waste power. Values from 1 to 10 kΩ are usual."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The same current flows through both resistors. The larger one therefore takes the larger share of the voltage. A load at the output changes the ratio, because it lies parallel to R2."
+ },
+ {
+  "id": "l1_parallel",
+  "title": "Parallel branches",
+  "level": 1,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "Parallel branches share the voltage, and their currents add up. LEDs connected in parallel each need their own resistor.",
+  "objective": "Operate two LEDs in parallel on 5 V, each with its own series resistor.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "resistor": 2,
+   "led": 2
+  },
+  "expected": "Both LEDs light. The supply delivers the sum of the two branch currents.",
+  "hints": [
+   "Use the supply rails of the breadboard for + and -.",
+   "Build one branch, test it, then copy it a few columns further."
+  ],
+  "xp": 80,
+  "credits": 30,
+  "checks": [
+   {
+    "text": "Two LEDs light",
+    "expr": "lit('led') >= 2"
+   },
+   {
+    "text": "Every LED carries 4 to 20 mA",
+    "expr": "led_min_ma() >= 4.0 and led_max_ma() <= 20.0"
+   },
+   {
+    "text": "The supply current is the sum of the branches",
+    "expr": "psu_ma() > led_max_ma() * 1.5"
+   }
+  ],
+  "quality": [
+   {
+    "text": "One resistor for each LED",
+    "expr": "count('resistor') >= 2 and not connected('led', 'A', 'bench_psu', '+')",
+    "weight": 20,
+    "why": "A common resistor divides the current unevenly, because no two LEDs are identical."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "By Kirchhoff's current law the current in the supply wire equals the sum of the branch currents."
+ },
+ {
+  "id": "l1_fuse",
+  "title": "Protect a circuit with a fuse",
+  "level": 1,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "A fuse is the weakest point of a circuit on purpose. It melts before wires or components are damaged.",
+  "objective": "Operate the 12 V lamp through a fuse. The fuse must carry the normal current but be small enough to protect the wiring.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "fuse": 1,
+   "lamp": 1
+  },
+  "expected": "The lamp lights and the fuse stays intact.",
+  "hints": [
+   "P = U · I, so a 5 W lamp at 12 V needs about 0.42 A.",
+   "Choose the fuse a little above the operating current. Its rating can be changed in the inspector.",
+   "The current limit of the supply must be higher than the lamp current."
+  ],
+  "xp": 80,
+  "credits": 30,
+  "checks": [
+   {
+    "text": "The lamp lights at about 12 V",
+    "expr": "lit('lamp', 0.5) >= 1 and psu_volts() >= 11.0 and psu_volts() <= 13.0",
+    "hold": 1.5
+   },
+   {
+    "text": "The fuse is in series with the lamp and intact",
+    "expr": "count('fuse') >= 1 and failed() == 0 and not connected('bench_psu', '+', 'lamp', '1') and not connected('bench_psu', '+', 'lamp', '2')",
+    "hold": 1.5
+   }
+  ],
+  "quality": [
+   {
+    "text": "Fuse rating between 1.1 and 2.5 times the current",
+    "expr": "param('fuse', 'amps') * 1000.0 >= psu_ma() * 1.1 and param('fuse', 'amps') * 1000.0 <= psu_ma() * 2.5",
+    "weight": 25,
+    "why": "Too small: it blows in normal operation. Too large: it no longer protects."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The fuse heats up with the square of the current (I²t). A short overload does no harm, a short circuit melts it within milliseconds. It belongs in the positive wire directly behind the source."
+ },
+ {
+  "id": "l1_open",
+  "title": "Find the open circuit",
+  "level": 1,
+  "kind": "trouble",
+  "bench": "basic_a",
+  "context": "A colleague built an LED circuit. It worked yesterday, today it stays dark. Somewhere the current path is interrupted.",
+  "objective": "Find the interruption with the multimeter and repair it.",
+  "needs": {
+   "multimeter": 1,
+   "resistor": 1
+  },
+  "expected": "After the repair the LED lights with a normal current.",
+  "hints": [],
+  "xp": 110,
+  "credits": 50,
+  "checks": [
+   {
+    "text": "The LED lights",
+    "expr": "lit('led') >= 1",
+    "hold": 1.0
+   },
+   {
+    "text": "The LED current is between 5 and 25 mA",
+    "expr": "led_min_ma() >= 5.0 and led_max_ma() <= 25.0"
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "BB1": {
+     "type": "breadboard",
+     "at": [
+      0,
+      60
+     ]
+    },
+    "PS1": {
+     "type": "bench_psu",
+     "at": [
+      -420,
+      -120
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      330,
+      90
+     ]
+    },
+    "R1": {
+     "type": "resistor",
+     "hole": "c10",
+     "params": {
+      "ohms": 220.0
+     }
+    },
+    "D1": {
+     "type": "led",
+     "hole": "d14"
+    }
+   },
+   "wires": [
+    [
+     "PS1.+",
+     "BB1.tp1",
+     "red"
+    ],
+    [
+     "PS1.-",
+     "BB1.tn1",
+     "black"
+    ],
+    [
+     "BB1.tp8",
+     "BB1.a10",
+     "red"
+    ],
+    [
+     "BB1.a15",
+     "BB1.tn12",
+     "black"
+    ]
+   ],
+   "controls": {
+    "PS1": {
+     "volts": 5.0,
+     "limit": 0.1,
+     "output": true
+    }
+   }
+  },
+  "faults": [
+   {
+    "op": "open",
+    "a": "PS1.-",
+    "b": "BB1.tn1",
+    "hints": [
+     "Measure the voltage step by step: supply, rails, resistor, LED. Where does it disappear?",
+     "The voltage across the LED column and the negative rail tells whether the return path is closed.",
+     "The negative rail has no connection to the supply."
+    ],
+    "explain": "Without a return wire no current flows, although the whole circuit carries 5 V. An open circuit shows the full source voltage at the interruption."
+   },
+   {
+    "op": "open",
+    "a": "BB1.tp8",
+    "b": "BB1.a10",
+    "hints": [
+     "Compare the voltage of the positive rail with the voltage at the resistor.",
+     "The rail carries 5 V, the resistor does not.",
+     "A wire between the positive rail and column 10 is missing."
+    ],
+    "explain": "The voltmeter showed 5 V on the rail and 0 V at the resistor. The interruption lies between the last point with voltage and the first point without."
+   },
+   {
+    "op": "state",
+    "id": "R1",
+    "name": "failed",
+    "value": "Resistor element is cracked, no conduction",
+    "hints": [
+     "All wires are in place. Which part does not pass on the voltage?",
+     "Switch the supply off and check the parts with OHM or CONT.",
+     "The resistor measures OL. Replace or repair it."
+    ],
+    "explain": "A resistor can fail open after an overload. The full supply voltage appears across the defective part, because no current flows through the rest."
+   }
+  ]
+ },
+ {
+  "id": "l1_dark",
+  "title": "The LED that would not light",
+  "level": 1,
+  "kind": "trouble",
+  "bench": "basic_b",
+  "context": "This circuit has all its wires, but the LED stays dark or glimmers weakly. A wrong value or a wrong orientation is the cause.",
+  "objective": "Find the reason and correct it.",
+  "needs": {
+   "multimeter": 1
+  },
+  "expected": "The LED lights with 5 to 25 mA.",
+  "hints": [],
+  "xp": 110,
+  "credits": 50,
+  "checks": [
+   {
+    "text": "The LED lights",
+    "expr": "lit('led') >= 1",
+    "hold": 1.0
+   },
+   {
+    "text": "The LED current is between 5 and 25 mA",
+    "expr": "led_min_ma() >= 5.0 and led_max_ma() <= 25.0"
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "BB1": {
+     "type": "breadboard",
+     "at": [
+      0,
+      60
+     ]
+    },
+    "PS1": {
+     "type": "bench_psu",
+     "at": [
+      -420,
+      -120
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      330,
+      90
+     ]
+    },
+    "R1": {
+     "type": "resistor",
+     "hole": "c10",
+     "params": {
+      "ohms": 220.0
+     }
+    },
+    "D1": {
+     "type": "led",
+     "hole": "d14"
+    }
+   },
+   "wires": [
+    [
+     "PS1.+",
+     "BB1.tp1",
+     "red"
+    ],
+    [
+     "PS1.-",
+     "BB1.tn1",
+     "black"
+    ],
+    [
+     "BB1.tp8",
+     "BB1.a10",
+     "red"
+    ],
+    [
+     "BB1.a15",
+     "BB1.tn12",
+     "black"
+    ]
+   ],
+   "controls": {
+    "PS1": {
+     "volts": 5.0,
+     "limit": 0.1,
+     "output": true
+    }
+   }
+  },
+  "faults": [
+   {
+    "op": "flip",
+    "id": "D1",
+    "hints": [
+     "Measure the voltage directly at the LED.",
+     "The LED has nearly the full supply voltage across it but carries no current.",
+     "Anode and cathode are swapped. Select the LED with the hand tool and turn it by 180 degrees."
+    ],
+    "explain": "A diode conducts in one direction only. In reverse it blocks and the whole supply voltage lies across it. More than 5 V in reverse can destroy an LED."
+   },
+   {
+    "op": "param",
+    "id": "R1",
+    "name": "ohms",
+    "value": 100000.0,
+    "hints": [
+     "The LED gets a voltage. Now think about the current.",
+     "Measure the resistor with the supply off, or read its colour code.",
+     "The resistor has 100 kΩ. About 220 Ω is right."
+    ],
+    "explain": "With 100 kΩ only 0.03 mA flow. A decade error in the colour code (yellow instead of brown as multiplier) is a classic mistake."
+   },
+   {
+    "op": "state",
+    "id": "PS1",
+    "name": "volts",
+    "value": 1.4,
+    "hints": [
+     "Start at the source.",
+     "Read the voltage display of the supply.",
+     "The supply is set to 1.4 V. A red LED needs about 1.9 V plus the drop of the resistor."
+    ],
+    "explain": "Below its forward voltage an LED practically does not conduct. The source has to deliver more than the forward voltage."
+   }
+  ]
+ }
+]

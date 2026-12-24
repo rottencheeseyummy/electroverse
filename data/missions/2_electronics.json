@@ -1,0 +1,524 @@
+[
+ {
+  "id": "l2_transistor",
+  "title": "Transistor as a switch",
+  "level": 2,
+  "kind": "graded",
+  "bench": "basic_a",
+  "context": "A push button or a microcontroller pin can only carry a small current. A transistor lets this small current control a larger one.",
+  "objective": "Switch an LED with an NPN transistor. A push button provides the base current through a base resistor.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "npn": 1,
+   "resistor": 2,
+   "led": 1,
+   "push_button": 1
+  },
+  "expected": "The LED lights only while the button is pressed.",
+  "hints": [
+   "Emitter to ground, load between supply and collector.",
+   "The base needs a series resistor of about 1 to 10 kΩ.",
+   "Button between + and the base resistor."
+  ],
+  "xp": 130,
+  "credits": 50,
+  "checks": [
+   {
+    "text": "The transistor lies in the LED circuit",
+    "expr": "connected('npn', 'C', 'led', 'K') or connected('npn', 'C', 'resistor', '1') or connected('npn', 'C', 'resistor', '2')"
+   },
+   {
+    "text": "LED on while the button is pressed",
+    "expr": "pressed('push_button') and lit('led') >= 1",
+    "after": 0,
+    "latch": true
+   },
+   {
+    "text": "LED off after releasing it",
+    "expr": "not pressed('push_button') and lit('led', 0.01) == 0",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "The transistor is saturated",
+    "expr": "led_peak_ma() >= 5.0",
+    "weight": 15,
+    "why": "The base current must be large enough: IB > IC / β, with some reserve."
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "About 0.9 mA flow into the base and switch more than 10 mA in the collector. In saturation only about 0.1 V remain between collector and emitter, so the transistor stays cool."
+ },
+ {
+  "id": "l2_dimmer",
+  "title": "LED with adjustable brightness",
+  "level": 2,
+  "kind": "graded",
+  "bench": "basic_a",
+  "context": "The brightness of an LED follows its current. A potentiometer changes the current, a fixed resistor keeps it in the safe range.",
+  "objective": "Build an LED circuit whose current can be changed from below 3 mA to above 10 mA.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "led": 1,
+   "resistor": 1,
+   "potentiometer": 1
+  },
+  "expected": "Turning the knob changes the brightness steadily. The LED survives both end positions.",
+  "hints": [
+   "Use the potentiometer as a variable resistor: one end and the wiper in series with the LED.",
+   "The fixed resistor limits the current when the potentiometer is at 0 Ω.",
+   "1 kΩ in the potentiometer is enough for a 5 V circuit. Its value can be set in the inspector."
+  ],
+  "xp": 110,
+  "credits": 40,
+  "checks": [
+   {
+    "text": "LED current below 3 mA, still conducting",
+    "expr": "led_max_ma() > 0.2 and led_max_ma() < 3.0",
+    "latch": true
+   },
+   {
+    "text": "LED current above 10 mA",
+    "expr": "led_max_ma() > 10.0 and led_max_ma() <= 25.0",
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "LED undamaged at both ends",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": "Without the fixed resistor the LED burns out at the end of the travel."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The total resistance is the sum of the fixed resistor and the used part of the potentiometer. I = (U - UF) / (R + RP)."
+ },
+ {
+  "id": "l2_supply",
+  "title": "Build a stable 5 V supply",
+  "level": 2,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "Batteries and adapters deliver a voltage that changes with the load. Digital circuits need exactly 5 V.",
+  "objective": "Build a 5 V supply with the 7805 regulator, an input and an output capacitor, and load it with at least 20 mA.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 1,
+   "regulator_7805": 1,
+   "capacitor_ceramic": 2,
+   "resistor": 1,
+   "multimeter": 1
+  },
+  "expected": "The output stays at 5 V, even if the input voltage changes between 8 and 15 V.",
+  "hints": [
+   "The 7805 needs at least 2 V more at the input than at the output.",
+   "Capacitors belong close to the regulator: input to GND and output to GND.",
+   "A 220 Ω resistor at 5 V draws 23 mA. Watch its power rating: P = U² / R = 0.11 W."
+  ],
+  "xp": 140,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "Input voltage at least 7.5 V",
+    "expr": "pin_v('regulator_7805', 'IN', 'GND') >= 7.5"
+   },
+   {
+    "text": "Output voltage 4.85 to 5.15 V",
+    "expr": "absf(pin_v('regulator_7805', 'OUT', 'GND') - 5.0) <= 0.15",
+    "hold": 1.0
+   },
+   {
+    "text": "Capacitor at the input and at the output",
+    "expr": "connected('capacitor', '+', 'regulator_7805', 'IN') and connected('capacitor', '+', 'regulator_7805', 'OUT') and connected('capacitor', '-', 'regulator_7805', 'GND')"
+   },
+   {
+    "text": "Load current of at least 20 mA",
+    "expr": "psu_ma() >= 20.0"
+   },
+   {
+    "text": "The meter shows the output voltage",
+    "expr": "meter_in('V DC', 4.8, 5.2)",
+    "latch": true
+   },
+   {
+    "text": "Stable at an input voltage above 12 V",
+    "expr": "pin_v('regulator_7805', 'IN', 'GND') > 12.0 and absf(pin_v('regulator_7805', 'OUT', 'GND') - 5.0) <= 0.15",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "Regulator stays below its thermal limit",
+    "expr": "faults() == 0 and failed() == 0",
+    "weight": 25,
+    "why": "P = (UIN - UOUT) · I is turned into heat."
+   }
+  ],
+  "explain": "A linear regulator burns the difference between input and output. At 12 V input and 23 mA that is 0.16 W, at 1 A it would be 7 W and need a heat sink. A buck converter does the same job with much less loss."
+ },
+ {
+  "id": "l2_rectifier",
+  "title": "Rectifier and smoothing capacitor",
+  "level": 2,
+  "kind": "graded",
+  "bench": "basic_b",
+  "context": "AC voltage becomes DC voltage in two steps: a diode lets only one half-wave pass, a capacitor bridges the gaps.",
+  "objective": "Feed 50 Hz AC from the function generator through a diode into a 10 kΩ load and smooth the voltage. Watch input and output on the oscilloscope.",
+  "needs": {
+   "breadboard": 1,
+   "function_generator": 1,
+   "oscilloscope": 1,
+   "diode": 1,
+   "resistor": 1,
+   "capacitor_electrolytic": 1
+  },
+  "expected": "Channel 1 shows the sine wave, channel 2 an almost flat DC voltage.",
+  "hints": [
+   "Generator: sine, 50 Hz, at least 8 V peak to peak.",
+   "Diode in series, capacitor and load in parallel behind it. Mind the polarity of the electrolytic capacitor.",
+   "The ripple gets smaller with a larger capacitor: ΔU ≈ I / (f · C). Set the time base to 5 ms per division."
+  ],
+  "xp": 150,
+  "credits": 60,
+  "checks": [
+   {
+    "text": "Channel 1 shows a 50 Hz signal with at least 7 V peak to peak",
+    "expr": "scope_vpp(1) >= 7.0 and scope_freq(1) >= 45.0 and scope_freq(1) <= 55.0",
+    "latch": true
+   },
+   {
+    "text": "Channel 2 shows less than 0.6 V ripple",
+    "expr": "scope_vpp(2) > 0.0 and scope_vpp(2) < 0.6 and pin_v('capacitor_electrolytic', '+', '-') > 2.0",
+    "after": 0,
+    "latch": true,
+    "hold": 1.0
+   },
+   {
+    "text": "A diode and a load are present",
+    "expr": "count('diode') >= 1 and count('resistor') >= 1"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Electrolytic capacitor connected the right way round",
+    "expr": "pin_v('capacitor_electrolytic', '+', '-') > 0.0 and failed() == 0",
+    "weight": 20,
+    "why": "Reverse voltage destroys an electrolytic capacitor."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The capacitor charges to the peak voltage minus the diode drop and feeds the load between the peaks. A bridge rectifier uses both half-waves and halves the ripple."
+ },
+ {
+  "id": "l2_relay",
+  "title": "Drive a relay safely",
+  "level": 2,
+  "kind": "graded",
+  "bench": "adv_a",
+  "context": "A relay separates the control circuit from the load circuit. Its coil stores energy and answers with a voltage spike when it is switched off.",
+  "objective": "Switch a relay with a transistor and a push button. Protect the transistor with a flyback diode across the coil and let the contact switch a 12 V lamp.",
+  "needs": {
+   "breadboard": 1,
+   "bench_psu": 2,
+   "relay": 1,
+   "npn": 1,
+   "diode": 1,
+   "resistor": 1,
+   "push_button": 1,
+   "lamp": 1
+  },
+  "expected": "The relay clicks and the lamp follows the button.",
+  "hints": [
+   "Coil between +5 V and the collector.",
+   "The diode lies parallel to the coil, with the cathode at +.",
+   "COM and NO form the lamp circuit, supplied by a second power supply with 12 V."
+  ],
+  "xp": 150,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "Flyback diode: cathode at the positive end of the coil",
+    "expr": "connected('diode', 'K', 'relay', 'COIL+') and connected('diode', 'A', 'relay', 'COIL-')"
+   },
+   {
+    "text": "Relay and lamp on while the button is pressed",
+    "expr": "pressed('push_button') and is_on('relay') and lit('lamp', 0.4) >= 1",
+    "latch": true
+   },
+   {
+    "text": "Both off afterwards",
+    "expr": "not pressed('push_button') and not is_on('relay') and lit('lamp', 0.05) == 0",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": "Without the diode the spike can exceed 40 V and destroy the transistor."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "When the transistor opens, the coil current keeps flowing through the diode and fades within milliseconds. The voltage at the collector stays at UB + 0.7 V."
+ },
+ {
+  "id": "l2_solder",
+  "title": "Solder a board",
+  "level": 2,
+  "kind": "guided",
+  "bench": "basic_a",
+  "context": "A breadboard is made for experiments. A lasting circuit is soldered. A good joint is an electrical and a mechanical connection.",
+  "objective": "Solder the small LED board at the soldering station in the basic electronics laboratory: resistor, LED and two wires.",
+  "needs": {},
+  "expected": "Six smooth, shiny joints. The LED lights in the electrical test.",
+  "hints": [
+   "Set 320 to 350 °C and strip 4 to 6 mm of the wires.",
+   "Heat pad and lead together for about two seconds, then feed solder to the joint, not to the tip.",
+   "Take the solder away first, then the iron. A dull ball is a cold joint: reheat it with a little fresh solder."
+  ],
+  "xp": 130,
+  "credits": 50,
+  "checks": [
+   {
+    "text": "All six joints are good",
+    "expr": "solder_good() >= 6"
+   },
+   {
+    "text": "The LED on the board lights",
+    "expr": "solder_led_ma() > 8.0"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Iron temperature between 300 and 370 °C",
+    "expr": "solder_temp() >= 300.0 and solder_temp() <= 370.0",
+    "weight": 20,
+    "why": "A colder iron makes cold joints, a hotter one lifts the pads."
+   },
+   {
+    "text": "No pad overheated",
+    "expr": "solder_damage() < 0.3",
+    "weight": 15,
+    "why": "More than three or four seconds at high temperature damages the adhesive under the copper."
+   }
+  ],
+  "explain": "Solder only wets metal that is hotter than its melting point of 183 °C. The flux dissolves the oxide, then tin and copper form a thin alloy layer. That layer is the connection."
+ },
+ {
+  "id": "l2_trouble",
+  "title": "The transistor stage does not switch",
+  "level": 2,
+  "kind": "trouble",
+  "bench": "adv_b",
+  "context": "The LED driver of an alarm panel does not react to its button. The circuit diagram is correct, the wiring is not.",
+  "objective": "Find the fault and repair it. The LED must light while the button is pressed.",
+  "needs": {
+   "multimeter": 1,
+   "npn": 1,
+   "resistor": 1
+  },
+  "expected": "The LED follows the button.",
+  "hints": [],
+  "xp": 160,
+  "credits": 70,
+  "checks": [
+   {
+    "text": "LED on while the button is pressed",
+    "expr": "pressed('push_button') and lit('led', 0.15) >= 1",
+    "latch": true
+   },
+   {
+    "text": "LED off after releasing it",
+    "expr": "not pressed('push_button') and lit('led', 0.01) == 0",
+    "after": 0,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 20,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "BB1": {
+     "type": "breadboard",
+     "at": [
+      0,
+      60
+     ]
+    },
+    "PS1": {
+     "type": "bench_psu",
+     "at": [
+      -420,
+      -120
+     ]
+    },
+    "R1": {
+     "type": "resistor",
+     "hole": "c10",
+     "params": {
+      "ohms": 220.0
+     }
+    },
+    "D1": {
+     "type": "led",
+     "hole": "d14"
+    },
+    "Q1": {
+     "type": "npn",
+     "hole": "c20"
+    },
+    "R2": {
+     "type": "resistor",
+     "hole": "h17",
+     "params": {
+      "ohms": 4700.0
+     }
+    },
+    "S1": {
+     "type": "push_button",
+     "hole": "e28"
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      330,
+      90
+     ]
+    }
+   },
+   "wires": [
+    [
+     "PS1.+",
+     "BB1.tp1",
+     "red"
+    ],
+    [
+     "PS1.-",
+     "BB1.tn1",
+     "black"
+    ],
+    [
+     "BB1.tp8",
+     "BB1.a10",
+     "red"
+    ],
+    [
+     "BB1.a15",
+     "BB1.a22",
+     "blue"
+    ],
+    [
+     "BB1.a20",
+     "BB1.tn18",
+     "black"
+    ],
+    [
+     "BB1.f21",
+     "BB1.e21",
+     "yellow"
+    ],
+    [
+     "BB1.tp24",
+     "BB1.a28",
+     "red"
+    ],
+    [
+     "BB1.a30",
+     "BB1.j17",
+     "yellow"
+    ]
+   ],
+   "controls": {
+    "PS1": {
+     "volts": 5.0,
+     "limit": 0.1,
+     "output": true
+    }
+   }
+  },
+  "faults": [
+   {
+    "op": "open",
+    "a": "BB1.a20",
+    "b": "BB1.tn18",
+    "hints": [
+     "Hold the button and measure the voltages of the transistor against the negative rail.",
+     "The base rises far above 0.7 V. What does this say about the emitter?",
+     "The emitter has no connection to ground."
+    ],
+    "explain": "A transistor compares base and emitter. With an open emitter neither base nor collector current can flow, and the base voltage rises to the supply voltage."
+   },
+   {
+    "op": "param",
+    "id": "R2",
+    "name": "ohms",
+    "value": 2200000.0,
+    "hints": [
+     "Press the button and measure the voltage across the base resistor.",
+     "Calculate the base current from it. Is it enough for about 10 mA of collector current?",
+     "The base resistor has 2.2 MΩ instead of 4.7 kΩ."
+    ],
+    "explain": "IB = 4.3 V / 2.2 MΩ = 2 µA. Multiplied by a gain of about 200, only 0.4 mA are available for the LED."
+   },
+   {
+    "op": "move",
+    "a": "BB1.a30",
+    "b": "BB1.j17",
+    "to": "BB1.j18",
+    "hints": [
+     "Follow the signal: button, base resistor, base.",
+     "Does the voltage arrive at the base resistor when the button is pressed?",
+     "A wire is plugged in one column beside the base resistor."
+    ],
+    "explain": "One column beside the target means no contact at all. Offset wires are the most frequent breadboard fault."
+   }
+  ]
+ }
+]

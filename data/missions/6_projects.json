@@ -1,0 +1,269 @@
+[
+ {
+  "id": "l6_smart_home",
+  "title": "Smart home",
+  "level": 6,
+  "kind": "project",
+  "bench": "iot_a",
+  "context": "A customer wants one system for light, climate and security.",
+  "objective": "Combine at least three functions on one or more ESP32 boards: a lamp controlled by the dashboard (home/lamp/set), temperature on home/climate/temperature and a motion message on home/security/motion.",
+  "needs": {
+   "esp32": 2,
+   "dht22": 1,
+   "pir": 1,
+   "relay_module": 1,
+   "lamp": 1,
+   "bench_psu": 1
+  },
+  "expected": "All three functions work at the same time.",
+  "hints": [
+   "Start with one function and add the next one when it works.",
+   "You may use two ESP32 boards. Each one needs its own MQTT client name.",
+   "The dashboard can show all three topics."
+  ],
+  "xp": 600,
+  "credits": 300,
+  "checks": [
+   {
+    "text": "Temperature is published",
+    "expr": "published('home/climate/temperature', 20.0) >= 3"
+   },
+   {
+    "text": "Lamp on by command",
+    "expr": "payload_text('home/lamp/set') == 'ON' and lit('lamp', 0.4) >= 1",
+    "latch": true
+   },
+   {
+    "text": "Lamp off by command",
+    "expr": "payload_text('home/lamp/set') == 'OFF' and lit('lamp', 0.05) == 0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Motion is reported",
+    "expr": "published('home/security/motion', 300.0) >= 1 and env('motion') > 0.5",
+    "latch": true
+   },
+   {
+    "text": "The dashboard shows at least two of the topics",
+    "expr": "int(dashboard_shows('home/climate/temperature')) + int(dashboard_shows('home/lamp/set')) + int(dashboard_shows('home/lamp/state')) + int(dashboard_shows('home/security/motion')) >= 2"
+   }
+  ],
+  "quality": [
+   {
+    "text": "The temperature is correct",
+    "expr": "absf(payload('home/climate/temperature') - env('temperature')) <= 1.5",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "Small independent functions with clear topics can be combined, tested and replaced one by one. This is the idea behind every larger IoT system."
+ },
+ {
+  "id": "l6_monitoring",
+  "title": "Complete IoT monitoring system",
+  "level": 6,
+  "kind": "project",
+  "bench": "iot_b",
+  "context": "A museum monitors its showcases. A deviation must be noticed before it does any damage.",
+  "objective": "Build a node that measures temperature, humidity and light, publishes them under museum/hall1/..., raises an alarm on museum/hall1/alarm and at a local buzzer above 30 °C, and report everything on the dashboard with a limit value.",
+  "needs": {
+   "esp32": 1,
+   "dht22": 1,
+   "light_sensor": 1,
+   "buzzer": 1,
+   "breadboard": 1
+  },
+  "expected": "Normal operation is quiet. When the temperature rises above 30 °C, buzzer and message react.",
+  "hints": [
+   "Test the alarm with the heat gun or the environment tab.",
+   "The alarm topic should carry ON and OFF, so that the end of the alarm is visible as well.",
+   "Set the upper limit in the graph widget of the dashboard to 30."
+  ],
+  "xp": 650,
+  "credits": 320,
+  "checks": [
+   {
+    "text": "Three measured values arrive",
+    "expr": "published('museum/hall1/temperature', 20.0) >= 3 and published('museum/hall1/humidity', 20.0) >= 3 and published('museum/hall1/light', 20.0) >= 3",
+    "latch": true
+   },
+   {
+    "text": "Quiet below 30 °C",
+    "expr": "env('temperature') < 29.0 and not buzzing()",
+    "after": 0,
+    "latch": true
+   },
+   {
+    "text": "Alarm above 30 °C",
+    "expr": "env('temperature') > 30.5 and buzzing() and payload_text('museum/hall1/alarm') == 'ON'",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Alarm ends when it is cool again",
+    "expr": "env('temperature') < 29.0 and not buzzing() and payload_text('museum/hall1/alarm') == 'OFF'",
+    "after": 2,
+    "latch": true
+   },
+   {
+    "text": "The dashboard shows the temperature",
+    "expr": "dashboard_shows('museum/hall1/temperature')"
+   }
+  ],
+  "quality": [
+   {
+    "text": "The dashboard has a limit value",
+    "expr": "dashboard_limit('museum/hall1/temperature')",
+    "weight": 15,
+    "why": "The dashboard can warn on its own if the node only delivers values."
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "Local and remote alarm complement each other. If the network fails, the buzzer still works."
+ },
+ {
+  "id": "l6_production",
+  "title": "Production line controller",
+  "level": 6,
+  "kind": "project",
+  "bench": "ind_a",
+  "context": "A line must warn before it starts, count its parts and stop safely. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Program the conveyor with a start warning: after START the lamp on Q1 lights for 3 seconds before the motor on Q0 starts. The proximity sensor on I3 counts the parts, and after three parts the line stops.",
+  "needs": {
+   "supply_3ph": 1,
+   "mcb3": 1,
+   "mcb1": 1,
+   "psu24": 1,
+   "plc": 1,
+   "contactor": 1,
+   "overload_relay": 1,
+   "motor3": 1,
+   "pb_start": 1,
+   "pb_stop": 1,
+   "estop": 1,
+   "prox_sensor": 1,
+   "pilot_lamp": 2
+  },
+  "expected": "Warning lamp → belt → three parts → stop.",
+  "hints": [
+   "Use an internal relay (M0) for the request and a TON timer for the delay.",
+   "The counter contact ends the request.",
+   "Reset the counter at the next start."
+  ],
+  "xp": 700,
+  "credits": 350,
+  "checks": [
+   {
+    "text": "The PLC is in RUN",
+    "expr": "plc_running()"
+   },
+   {
+    "text": "Warning lamp before the motor starts",
+    "expr": "plc_out(1) and not plc_out(0)",
+    "latch": true,
+    "hold": 2.0
+   },
+   {
+    "text": "The motor runs after the warning",
+    "expr": "plc_out(0) and rpm('motor3') > 1000.0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "The line stops after three parts",
+    "expr": "not plc_out(0) and plc_count(3)",
+    "after": 2,
+    "latch": true,
+    "hold": 0.5
+   }
+  ],
+  "quality": [
+   {
+    "text": "Emergency stop wired into the output supply 1L",
+    "expr": "connected('estop', '22', 'plc', '1L') or connected('estop', '21', 'plc', '1L') or connected('overload_relay', '96', 'plc', '1L') or connected('overload_relay', '95', 'plc', '1L')",
+    "weight": 20,
+    "why": ""
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   }
+  ],
+  "explain": "Machines that start unexpectedly are dangerous. The warning time gives people the chance to step back or press the emergency stop."
+ },
+ {
+  "id": "l6_network",
+  "title": "Environmental monitoring network",
+  "level": 6,
+  "kind": "project",
+  "bench": "iot_b",
+  "context": "One sensor shows a point, a network shows a picture. Several nodes report to one broker.",
+  "objective": "Set up two ESP32 nodes. Node 1 publishes temperature under net/node1/temperature, node 2 publishes gas concentration or rain under net/node2/... Both must be online at the same time and be shown on the dashboard.",
+  "needs": {
+   "esp32": 2,
+   "dht22": 1,
+   "gas_mq2": 1,
+   "rain_sensor": 1,
+   "breadboard": 1
+  },
+  "expected": "Two independent nodes deliver their values.",
+  "hints": [
+   "The MQTT client names of the nodes must differ. Otherwise the broker disconnects the older one.",
+   "The MQ-2 needs 5 V, and its output can exceed 3.3 V. Use a voltage divider.",
+   "A log widget with the topic net/# shows all messages."
+  ],
+  "xp": 700,
+  "credits": 350,
+  "checks": [
+   {
+    "text": "Two boards are online",
+    "expr": "boards_online() >= 2"
+   },
+   {
+    "text": "Node 1 publishes the temperature",
+    "expr": "published('net/node1/temperature', 20.0) >= 3"
+   },
+   {
+    "text": "Node 2 publishes its value",
+    "expr": "published('net/node2/+', 20.0) >= 3"
+   },
+   {
+    "text": "The temperature is correct",
+    "expr": "absf(payload('net/node1/temperature') - env('temperature')) <= 1.5"
+   },
+   {
+    "text": "The dashboard shows both nodes",
+    "expr": "dashboard_shows('net/node1/temperature') and dashboard_shows('net/node2/+')"
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "Every client needs a unique name. The broker uses it to assign the session. Topics with a clear hierarchy (network / node / quantity) make wildcards useful."
+ }
+]

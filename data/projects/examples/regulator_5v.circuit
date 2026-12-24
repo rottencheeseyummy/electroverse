@@ -1,0 +1,130 @@
+{
+ "format": "electroverse-circuit",
+ "version": 1,
+ "circuit": {
+  "name": "5 V supply with 7805",
+  "components": [
+   {
+    "type": "bench_psu",
+    "id": "PS1",
+    "params": {},
+    "state": {
+     "volts": 9.0,
+     "limit": 0.5,
+     "output": true
+    },
+    "placement": {},
+    "sch": {
+     "x": -320,
+     "y": 0,
+     "rot": 0
+    }
+   },
+   {
+    "type": "capacitor_ceramic",
+    "id": "C1",
+    "params": {
+     "uf": 0.33
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": -100,
+     "y": 80,
+     "rot": 1
+    }
+   },
+   {
+    "type": "regulator_7805",
+    "id": "U1",
+    "params": {},
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 40,
+     "y": -40,
+     "rot": 0
+    }
+   },
+   {
+    "type": "capacitor_ceramic",
+    "id": "C2",
+    "params": {
+     "uf": 0.1
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 180,
+     "y": 80,
+     "rot": 1
+    }
+   },
+   {
+    "type": "resistor",
+    "id": "R1",
+    "params": {
+     "ohms": 220.0
+    },
+    "state": {},
+    "placement": {},
+    "sch": {
+     "x": 300,
+     "y": 80,
+     "rot": 1
+    }
+   }
+  ],
+  "connections": [
+   {
+    "a": "PS1.+",
+    "b": "U1.IN",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "PS1.-",
+    "b": "U1.GND",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "C1.+",
+    "b": "U1.IN",
+    "color": "red",
+    "kind": "wire"
+   },
+   {
+    "a": "C1.-",
+    "b": "U1.GND",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "U1.OUT",
+    "b": "C2.+",
+    "color": "orange",
+    "kind": "wire"
+   },
+   {
+    "a": "C2.-",
+    "b": "U1.GND",
+    "color": "black",
+    "kind": "wire"
+   },
+   {
+    "a": "U1.OUT",
+    "b": "R1.1",
+    "color": "orange",
+    "kind": "wire"
+   },
+   {
+    "a": "R1.2",
+    "b": "U1.GND",
+    "color": "black",
+    "kind": "wire"
+   }
+  ]
+ },
+ "env": {}
+}

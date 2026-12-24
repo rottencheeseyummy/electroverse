@@ -1,0 +1,1069 @@
+[
+ {
+  "id": "l5_starter",
+  "title": "Motor starter with seal-in",
+  "level": 5,
+  "kind": "graded",
+  "bench": "ind_a",
+  "context": "Direct starters drive pumps, fans and conveyors all over the world. The control circuit works with 24 V, the motor with 400 V. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Build a motor starter: breaker, contactor, overload relay and motor in the power circuit. START, STOP and emergency stop in the control circuit. The contactor must hold itself.",
+  "needs": {
+   "supply_3ph": 1,
+   "mcb3": 1,
+   "mcb1": 1,
+   "psu24": 1,
+   "contactor": 1,
+   "overload_relay": 1,
+   "motor3": 1,
+   "pb_start": 1,
+   "pb_stop": 1,
+   "estop": 1
+  },
+  "expected": "START switches the motor on permanently. STOP and the emergency stop switch it off.",
+  "hints": [
+   "Power circuit: X1 → Q1 → K1 → F1 → M1, three conductors plus PE.",
+   "Control circuit: +24 V → emergency stop (NC) → overload 95-96 → STOP (NC) → START (NO) → A1, A2 → 0 V.",
+   "Seal-in: contact 13-14 of the contactor parallel to the START button.",
+   "Releasing the emergency stop must not start the motor."
+  ],
+  "xp": 320,
+  "credits": 140,
+  "checks": [
+   {
+    "text": "Motor runs after START is released",
+    "expr": "rpm('motor3') > 1300.0 and not pressed('pb_start')",
+    "latch": true,
+    "hold": 1.0
+   },
+   {
+    "text": "STOP switches it off",
+    "expr": "rpm('motor3') < 200.0 and not is_on('contactor') and not estop_latched() and not pressed('pb_stop')",
+    "after": 0,
+    "latch": true
+   },
+   {
+    "text": "Started again",
+    "expr": "rpm('motor3') > 1300.0",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "The emergency stop switches it off",
+    "expr": "estop_latched() and not is_on('contactor')",
+    "after": 2,
+    "latch": true,
+    "hold": 0.5
+   },
+   {
+    "text": "No restart after the release",
+    "expr": "not estop_latched() and not is_on('contactor') and rpm('motor3') < 400.0",
+    "after": 3,
+    "latch": true,
+    "hold": 1.0
+   }
+  ],
+  "quality": [
+   {
+    "text": "Overload contact 95-96 in the control circuit",
+    "expr": "connected('overload_relay', '95', 'estop', '12') or connected('overload_relay', '96', 'estop', '11') or connected('overload_relay', '96', 'pb_stop', '11') or connected('overload_relay', '95', 'pb_stop', '12') or connected('overload_relay', '96', 'pb_start', '13') or connected('overload_relay', '95', 'psu24', '+V') or connected('overload_relay', '96', 'contactor', 'A1')",
+    "weight": 15,
+    "why": "An overload relay does not interrupt the motor current itself. Its contact has to switch off the contactor."
+   },
+   {
+    "text": "Protective earth at the motor",
+    "expr": "connected('supply_3ph', 'PE', 'motor3', 'PE')",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   }
+  ],
+  "explain": "The contactor keeps itself energised through its auxiliary contact. Every interruption drops it: STOP, overload, emergency stop or a power failure. After a power failure the motor therefore stays off, which is an important safety property."
+ },
+ {
+  "id": "l5_plc",
+  "title": "Start/stop control with a PLC",
+  "level": 5,
+  "kind": "graded",
+  "bench": "ind_a",
+  "context": "A PLC replaces the wiring logic with a program. Safety functions stay hard-wired: the emergency stop must work even if the program hangs. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Control the motor with a PLC: START on I0, STOP on I1, emergency stop on I2, contactor on Q0. A second contact of the emergency stop interrupts the supply of the outputs.",
+  "needs": {
+   "supply_3ph": 1,
+   "mcb3": 1,
+   "mcb1": 1,
+   "psu24": 1,
+   "plc": 1,
+   "contactor": 1,
+   "overload_relay": 1,
+   "motor3": 1,
+   "pb_start": 1,
+   "pb_stop": 1,
+   "estop": 1
+  },
+  "expected": "The motor obeys START and STOP. The emergency stop has priority.",
+  "hints": [
+   "Inputs: +24 V → contact → I0. Connect 1M to 0 V.",
+   "The outputs are relay contacts between 1L and Q0 to Q2. 1L gets +24 V through the second emergency stop contact.",
+   "The PLC Studio contains a start/stop example. STOP is an NC contact, so the program uses a normally open instruction.",
+   "After the download the PLC has to be set to RUN."
+  ],
+  "xp": 360,
+  "credits": 160,
+  "checks": [
+   {
+    "text": "The PLC is in RUN",
+    "expr": "plc_running()"
+   },
+   {
+    "text": "Motor runs after START is released",
+    "expr": "rpm('motor3') > 1300.0 and plc_out(0) and not pressed('pb_start')",
+    "latch": true,
+    "hold": 1.0
+   },
+   {
+    "text": "STOP switches it off",
+    "expr": "not plc_out(0) and not is_on('contactor') and not estop_latched()",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Started again",
+    "expr": "rpm('motor3') > 1300.0",
+    "after": 2,
+    "latch": true
+   },
+   {
+    "text": "The emergency stop switches it off",
+    "expr": "estop_latched() and not is_on('contactor')",
+    "after": 3,
+    "latch": true,
+    "hold": 0.4
+   },
+   {
+    "text": "No restart after the release",
+    "expr": "not estop_latched() and not is_on('contactor')",
+    "after": 4,
+    "latch": true,
+    "hold": 1.0
+   }
+  ],
+  "quality": [
+   {
+    "text": "Emergency stop wired into the output supply 1L",
+    "expr": "connected('estop', '22', 'plc', '1L') or connected('estop', '21', 'plc', '1L') or connected('overload_relay', '96', 'plc', '1L') or connected('overload_relay', '95', 'plc', '1L')",
+    "weight": 20,
+    "why": "A program can fail. The hardware path must not depend on it."
+   },
+   {
+    "text": "Protective earth at the motor",
+    "expr": "connected('supply_3ph', 'PE', 'motor3', 'PE')",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   }
+  ],
+  "explain": "The PLC reads all inputs, solves the rungs from top to bottom and writes the outputs, about sixty times per second. NC contacts for STOP report a broken wire as a stop command. This is called fail-safe."
+ },
+ {
+  "id": "l5_reversing",
+  "title": "Reversing starter with interlock",
+  "level": 5,
+  "kind": "graded",
+  "bench": "ind_a",
+  "context": "Swapping two phases reverses a three-phase motor. If both contactors close at the same time, two phases are shorted. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Build a reversing starter with two contactors. Interlock them electrically with their NC contacts 21-22, so that both can never be on.",
+  "needs": {
+   "supply_3ph": 1,
+   "mcb3": 1,
+   "mcb1": 1,
+   "psu24": 1,
+   "contactor": 2,
+   "overload_relay": 1,
+   "motor3": 1,
+   "pb_start": 2,
+   "pb_stop": 1,
+   "estop": 1
+  },
+  "expected": "One START button per direction. The other direction is only possible after STOP.",
+  "hints": [
+   "Power circuit: K2 lies parallel to K1, but two phases are swapped at its output.",
+   "The coil current of K1 passes through contact 21-22 of K2 and vice versa.",
+   "Each contactor needs its own seal-in contact."
+  ],
+  "xp": 400,
+  "credits": 180,
+  "checks": [
+   {
+    "text": "Forward",
+    "expr": "rpm('motor3') > 1300.0 and motor_dir() > 0 and count_on('contactor') == 1",
+    "latch": true
+   },
+   {
+    "text": "Standstill after STOP",
+    "expr": "rpm('motor3') < 100.0 and count_on('contactor') == 0",
+    "after": 0,
+    "latch": true
+   },
+   {
+    "text": "Reverse",
+    "expr": "rpm('motor3') > 1300.0 and motor_dir() < 0 and count_on('contactor') == 1",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "Interlock contacts in both coil circuits",
+    "expr": "interlocked()"
+   }
+  ],
+  "quality": [
+   {
+    "text": "Protective earth at the motor",
+    "expr": "connected('supply_3ph', 'PE', 'motor3', 'PE')",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "The NC contact of the running contactor interrupts the coil circuit of the other one. Real panels add a mechanical interlock, because a welded contact could otherwise defeat the electrical one."
+ },
+ {
+  "id": "l5_panel",
+  "title": "Industrial automation panel",
+  "level": 5,
+  "kind": "graded",
+  "bench": "ind_a",
+  "context": "A conveyor transports parts to a packing station. After three parts the box is full. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Build the panel for the conveyor: START and STOP buttons, emergency stop, a proximity sensor on I3 that counts the parts, the motor on Q0 and a lamp on Q1. The belt stops by itself after three parts and the lamp reports the full box.",
+  "needs": {
+   "supply_3ph": 1,
+   "mcb3": 1,
+   "mcb1": 1,
+   "psu24": 1,
+   "plc": 1,
+   "contactor": 1,
+   "overload_relay": 1,
+   "motor3": 1,
+   "pb_start": 1,
+   "pb_stop": 1,
+   "estop": 1,
+   "prox_sensor": 1,
+   "pilot_lamp": 2
+  },
+  "expected": "START → belt runs → three parts → belt stops and the lamp lights.",
+  "hints": [
+   "The proximity sensor is a PNP type: brown to +24 V, blue to 0 V, black to the input.",
+   "A counter (CTU) with preset 3 counts rising edges.",
+   "The counter contact as NC in the motor rung stops the belt. START resets the counter with RES.",
+   "You can simulate parts with the environment tab: Work-piece at sensor."
+  ],
+  "xp": 420,
+  "credits": 200,
+  "checks": [
+   {
+    "text": "The PLC is in RUN",
+    "expr": "plc_running()"
+   },
+   {
+    "text": "The belt runs after START",
+    "expr": "rpm('motor3') > 1300.0 and plc_out(0)",
+    "latch": true
+   },
+   {
+    "text": "Parts passed the sensor while it was running",
+    "expr": "env('part') > 0.5 and plc_out(0)",
+    "after": 1,
+    "latch": true
+   },
+   {
+    "text": "After three parts the belt stops and the lamp lights",
+    "expr": "not plc_out(0) and plc_out(1) and lit('pilot_lamp') >= 1 and plc_count(3)",
+    "after": 2,
+    "latch": true,
+    "hold": 0.5
+   }
+  ],
+  "quality": [
+   {
+    "text": "Emergency stop wired into the output supply 1L",
+    "expr": "connected('estop', '22', 'plc', '1L') or connected('estop', '21', 'plc', '1L') or connected('overload_relay', '96', 'plc', '1L') or connected('overload_relay', '95', 'plc', '1L')",
+    "weight": 20,
+    "why": "A program can fail. The hardware path must not depend on it."
+   },
+   {
+    "text": "Protective earth at the motor",
+    "expr": "connected('supply_3ph', 'PE', 'motor3', 'PE')",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   }
+  ],
+  "explain": "The counter reacts to the change from 0 to 1. A part that stands in front of the sensor for a long time is therefore counted only once."
+ },
+ {
+  "id": "l5_trouble_starter",
+  "title": "The motor stops when you let go",
+  "level": 5,
+  "kind": "trouble",
+  "bench": "ind_a",
+  "context": "Service call: a motor starter does not work as it should. It is up to you to find out what is wrong. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Find the fault in the starter and repair it. The motor has to keep running after START is released.",
+  "needs": {
+   "multimeter": 1
+  },
+  "expected": "Motor runs permanently after START and stops with STOP.",
+  "hints": [],
+  "xp": 420,
+  "credits": 200,
+  "checks": [
+   {
+    "text": "Motor runs for 10 seconds after START is released",
+    "expr": "rpm('motor3') > 1300.0 and not pressed('pb_start')",
+    "latch": true,
+    "hold": 10.0
+   },
+   {
+    "text": "STOP switches it off",
+    "expr": "not is_on('contactor') and not estop_latched() and rpm('motor3') < 400.0",
+    "after": 0,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "X1": {
+     "type": "supply_3ph",
+     "at": [
+      -540,
+      -330
+     ]
+    },
+    "Q1": {
+     "type": "mcb3",
+     "at": [
+      -430,
+      -330
+     ]
+    },
+    "Q2": {
+     "type": "mcb1",
+     "at": [
+      -370,
+      -330
+     ],
+     "params": {
+      "amps": 4.0
+     }
+    },
+    "G1": {
+     "type": "psu24",
+     "at": [
+      -300,
+      -330
+     ]
+    },
+    "K1": {
+     "type": "contactor",
+     "at": [
+      -430,
+      0
+     ]
+    },
+    "F1": {
+     "type": "overload_relay",
+     "at": [
+      -200,
+      0
+     ]
+    },
+    "M1": {
+     "type": "motor3",
+     "at": [
+      380,
+      330
+     ]
+    },
+    "H1": {
+     "type": "pilot_lamp",
+     "at": [
+      -220,
+      330
+     ]
+    },
+    "S1": {
+     "type": "pb_start",
+     "at": [
+      -480,
+      330
+     ]
+    },
+    "S2": {
+     "type": "pb_stop",
+     "at": [
+      -400,
+      330
+     ]
+    },
+    "S3": {
+     "type": "estop",
+     "at": [
+      -310,
+      330
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      200,
+      0
+     ]
+    }
+   },
+   "wires": [
+    [
+     "X1.L1",
+     "Q1.1",
+     "red"
+    ],
+    [
+     "X1.L2",
+     "Q1.3",
+     "red"
+    ],
+    [
+     "X1.L3",
+     "Q1.5",
+     "red"
+    ],
+    [
+     "X1.L1",
+     "Q2.1",
+     "red"
+    ],
+    [
+     "Q2.2",
+     "G1.L",
+     "red"
+    ],
+    [
+     "X1.N",
+     "G1.N",
+     "blue"
+    ],
+    [
+     "Q1.2",
+     "K1.1",
+     "black"
+    ],
+    [
+     "Q1.4",
+     "K1.3",
+     "black"
+    ],
+    [
+     "Q1.6",
+     "K1.5",
+     "black"
+    ],
+    [
+     "K1.2",
+     "F1.1",
+     "black"
+    ],
+    [
+     "K1.4",
+     "F1.3",
+     "black"
+    ],
+    [
+     "K1.6",
+     "F1.5",
+     "black"
+    ],
+    [
+     "F1.2",
+     "M1.U",
+     "black"
+    ],
+    [
+     "F1.4",
+     "M1.V",
+     "black"
+    ],
+    [
+     "F1.6",
+     "M1.W",
+     "black"
+    ],
+    [
+     "X1.PE",
+     "M1.PE",
+     "green"
+    ],
+    [
+     "G1.+V",
+     "S3.11",
+     "red"
+    ],
+    [
+     "S3.12",
+     "F1.95",
+     "red"
+    ],
+    [
+     "F1.96",
+     "S2.11",
+     "red"
+    ],
+    [
+     "S2.12",
+     "S1.13",
+     "red"
+    ],
+    [
+     "S1.14",
+     "K1.A1",
+     "orange"
+    ],
+    [
+     "K1.A2",
+     "G1.-V",
+     "blue"
+    ],
+    [
+     "K1.13",
+     "S1.13",
+     "orange"
+    ],
+    [
+     "K1.14",
+     "S1.14",
+     "orange"
+    ],
+    [
+     "H1.X1",
+     "K1.A1",
+     "orange"
+    ],
+    [
+     "H1.X2",
+     "K1.A2",
+     "blue"
+    ]
+   ],
+   "controls": {
+    "Q1": {
+     "on": true
+    },
+    "Q2": {
+     "on": true
+    },
+    "X1": {
+     "power": true
+    }
+   }
+  },
+  "faults": [
+   {
+    "op": "open",
+    "a": "K1.14",
+    "b": "S1.14",
+    "hints": [
+     "The motor runs while START is pressed. Which path takes over afterwards?",
+     "Check the seal-in path parallel to the START button.",
+     "The wire from contact 14 of the contactor to the START button is missing."
+    ],
+    "explain": "Without the seal-in the coil only gets current through the pressed button. The contactor drops as soon as it is released."
+   },
+   {
+    "op": "move",
+    "a": "K1.13",
+    "b": "S1.13",
+    "to": "S1.14",
+    "hints": [
+     "The motor runs while START is pressed. Which path takes over afterwards?",
+     "The seal-in contact must be parallel to the button. Check both ends.",
+     "Both ends of contact 13-14 are connected to S1.14. One belongs to S1.13."
+    ],
+    "explain": "A contact with both ends on the same node bridges nothing. Only the comparison with the circuit diagram reveals it."
+   },
+   {
+    "op": "open",
+    "a": "Q1.6",
+    "b": "K1.5",
+    "hints": [
+     "Listen to the motor and look at its current and speed.",
+     "A motor with two phases hums and does not start. Measure all three voltages at the contactor.",
+     "The third phase is missing between Q1.6 and K1.5."
+    ],
+    "explain": "With two phases there is no rotating field. The motor draws a high current without turning, and the overload relay trips after a few seconds. Single phasing is a frequent cause of burnt motors."
+   },
+   {
+    "op": "state",
+    "id": "S3",
+    "name": "latched",
+    "value": true,
+    "hints": [
+     "Nothing happens at all. Follow the 24 V through the control circuit.",
+     "The voltage ends at the first contact.",
+     "The emergency stop is latched. Turn it to release."
+    ],
+    "explain": "The simplest cause is often the right one. The chain of NC contacts is checked from the source on: emergency stop, overload, STOP."
+   },
+   {
+    "op": "param",
+    "id": "F1",
+    "name": "amps",
+    "value": 1.0,
+    "hints": [
+     "The motor starts, then switches off after a short time. Which device does that?",
+     "Compare the setting of the overload relay with the rated current of the motor.",
+     "The overload relay is set to 1.0 A. The motor needs about 3.6 A. Set it and press RESET."
+    ],
+    "explain": "The bimetal of the overload relay heats up with the square of the current. It is always set to the rated current of the motor."
+   }
+  ]
+ },
+ {
+  "id": "l5_trouble_plc",
+  "title": "The PLC does not do what it should",
+  "level": 5,
+  "kind": "trouble",
+  "bench": "ind_a",
+  "context": "After a program change the motor control behaves strangely. The wiring diagram is on hand, the last program version is in the PLC. This cabinet is a simulation. Real work on three-phase systems is reserved for qualified electricians.",
+  "objective": "Bring the start/stop control back into operation. Use the monitor of the PLC Studio.",
+  "needs": {
+   "multimeter": 1
+  },
+  "expected": "START switches the motor on permanently, STOP switches it off.",
+  "hints": [],
+  "xp": 460,
+  "credits": 220,
+  "checks": [
+   {
+    "text": "The PLC is in RUN",
+    "expr": "plc_running()"
+   },
+   {
+    "text": "Motor runs after START is released",
+    "expr": "rpm('motor3') > 1300.0 and not pressed('pb_start')",
+    "latch": true,
+    "hold": 2.0
+   },
+   {
+    "text": "STOP switches it off",
+    "expr": "not is_on('contactor') and not estop_latched() and rpm('motor3') < 400.0",
+    "after": 1,
+    "latch": true
+   }
+  ],
+  "quality": [
+   {
+    "text": "No component destroyed",
+    "expr": "destroyed() == 0",
+    "weight": 10,
+    "why": ""
+   },
+   {
+    "text": "No open warnings in the diagnosis",
+    "expr": "faults() == 0",
+    "weight": 15,
+    "why": "The Diagnosis tab names every fault the simulation has found."
+   }
+  ],
+  "explain": "",
+  "setup": {
+   "parts": {
+    "X1": {
+     "type": "supply_3ph",
+     "at": [
+      -540,
+      -330
+     ]
+    },
+    "Q1": {
+     "type": "mcb3",
+     "at": [
+      -430,
+      -330
+     ]
+    },
+    "Q2": {
+     "type": "mcb1",
+     "at": [
+      -370,
+      -330
+     ],
+     "params": {
+      "amps": 4.0
+     }
+    },
+    "G1": {
+     "type": "psu24",
+     "at": [
+      -300,
+      -330
+     ]
+    },
+    "A1": {
+     "type": "plc",
+     "at": [
+      -120,
+      -330
+     ]
+    },
+    "K1": {
+     "type": "contactor",
+     "at": [
+      -430,
+      0
+     ]
+    },
+    "F1": {
+     "type": "overload_relay",
+     "at": [
+      -200,
+      0
+     ]
+    },
+    "M1": {
+     "type": "motor3",
+     "at": [
+      380,
+      330
+     ]
+    },
+    "H1": {
+     "type": "pilot_lamp",
+     "at": [
+      -220,
+      330
+     ]
+    },
+    "H2": {
+     "type": "pilot_lamp",
+     "at": [
+      -150,
+      330
+     ],
+     "params": {
+      "color": "red"
+     }
+    },
+    "S1": {
+     "type": "pb_start",
+     "at": [
+      -480,
+      330
+     ]
+    },
+    "S2": {
+     "type": "pb_stop",
+     "at": [
+      -400,
+      330
+     ]
+    },
+    "S3": {
+     "type": "estop",
+     "at": [
+      -310,
+      330
+     ]
+    },
+    "DMM1": {
+     "type": "multimeter",
+     "at": [
+      200,
+      0
+     ]
+    }
+   },
+   "wires": [
+    [
+     "X1.L1",
+     "Q1.1",
+     "red"
+    ],
+    [
+     "X1.L2",
+     "Q1.3",
+     "red"
+    ],
+    [
+     "X1.L3",
+     "Q1.5",
+     "red"
+    ],
+    [
+     "X1.L1",
+     "Q2.1",
+     "red"
+    ],
+    [
+     "Q2.2",
+     "G1.L",
+     "red"
+    ],
+    [
+     "X1.N",
+     "G1.N",
+     "blue"
+    ],
+    [
+     "Q1.2",
+     "K1.1",
+     "black"
+    ],
+    [
+     "Q1.4",
+     "K1.3",
+     "black"
+    ],
+    [
+     "Q1.6",
+     "K1.5",
+     "black"
+    ],
+    [
+     "K1.2",
+     "F1.1",
+     "black"
+    ],
+    [
+     "K1.4",
+     "F1.3",
+     "black"
+    ],
+    [
+     "K1.6",
+     "F1.5",
+     "black"
+    ],
+    [
+     "F1.2",
+     "M1.U",
+     "black"
+    ],
+    [
+     "F1.4",
+     "M1.V",
+     "black"
+    ],
+    [
+     "F1.6",
+     "M1.W",
+     "black"
+    ],
+    [
+     "X1.PE",
+     "M1.PE",
+     "green"
+    ],
+    [
+     "G1.+V",
+     "A1.24V",
+     "red"
+    ],
+    [
+     "G1.-V",
+     "A1.0V",
+     "blue"
+    ],
+    [
+     "G1.-V",
+     "A1.1M",
+     "blue"
+    ],
+    [
+     "G1.+V",
+     "S1.13",
+     "red"
+    ],
+    [
+     "S1.14",
+     "A1.I0",
+     "orange"
+    ],
+    [
+     "G1.+V",
+     "S2.11",
+     "red"
+    ],
+    [
+     "S2.12",
+     "A1.I1",
+     "orange"
+    ],
+    [
+     "G1.+V",
+     "S3.11",
+     "red"
+    ],
+    [
+     "S3.12",
+     "A1.I2",
+     "orange"
+    ],
+    [
+     "G1.+V",
+     "S3.21",
+     "red"
+    ],
+    [
+     "S3.22",
+     "F1.95",
+     "red"
+    ],
+    [
+     "F1.96",
+     "A1.1L",
+     "red"
+    ],
+    [
+     "A1.Q0",
+     "K1.A1",
+     "orange"
+    ],
+    [
+     "K1.A2",
+     "G1.-V",
+     "blue"
+    ],
+    [
+     "A1.Q1",
+     "H2.X1",
+     "orange"
+    ],
+    [
+     "H2.X2",
+     "G1.-V",
+     "blue"
+    ],
+    [
+     "K1.13",
+     "G1.+V",
+     "red"
+    ],
+    [
+     "K1.14",
+     "H1.X1",
+     "orange"
+    ],
+    [
+     "H1.X2",
+     "G1.-V",
+     "blue"
+    ]
+   ],
+   "programs": {
+    "A1": "examples/start_stop.ladder"
+   },
+   "controls": {
+    "Q1": {
+     "on": true
+    },
+    "Q2": {
+     "on": true
+    },
+    "X1": {
+     "power": true
+    },
+    "A1": {
+     "run": true
+    }
+   }
+  },
+  "faults": [
+   {
+    "op": "ladder",
+    "id": "A1",
+    "rung": 0,
+    "cell": "0,1",
+    "type": "NC",
+    "hints": [
+     "Upload the program from the PLC and switch the monitor on.",
+     "Which contact interrupts the power flow while no button is pressed?",
+     "STOP is an NC contact and delivers 1 at rest. The instruction for I1 must be normally open."
+    ],
+    "explain": "The button is already an NC contact. A normally closed instruction inverts it a second time. The rule: draw the instruction for the signal state, not for the type of the button."
+   },
+   {
+    "op": "ladder",
+    "id": "A1",
+    "rung": 0,
+    "cell": "0,7",
+    "type": "COIL",
+    "addr": "Q2",
+    "hints": [
+     "Which output lamp of the PLC lights when you press START?",
+     "Compare the address of the coil with the wiring of the contactor.",
+     "The coil writes to Q2, but the contactor is connected to Q0."
+    ],
+    "explain": "Program and wiring must use the same address. Because the seal-in contact still used Q0, the output did not hold either."
+   },
+   {
+    "op": "open",
+    "a": "G1.-V",
+    "b": "A1.1M",
+    "hints": [
+     "Watch the input lamps of the PLC while you press the buttons.",
+     "No input reacts, not even STOP. What do all inputs have in common?",
+     "The common terminal 1M has no connection to 0 V."
+    ],
+    "explain": "Each input is an optocoupler between its terminal and 1M. Without the common return no input current can flow."
+   },
+   {
+    "op": "open",
+    "a": "A1.Q0",
+    "b": "K1.A1",
+    "hints": [
+     "The output Q0 lights, but the contactor does not pull in.",
+     "Measure the voltage at Q0 and at A1 of the contactor.",
+     "The wire between Q0 and the coil is missing."
+    ],
+    "explain": "The program worked, as the output lamp showed. Halving the search area is quicker than checking every wire: program or wiring, input or output side."
+   }
+  ]
+ }
+]
