@@ -105,3 +105,7 @@ All keys can be changed in Settings, Controls.
 ## Safety
 
 The mains and three-phase areas are a virtual training system. Never use wiring from this game as a template for a real installation.
+
+## License
+
+Code, models, textures, sounds and documentation are released under the [MIT License](LICENSE). The game runs on the [Godot Engine](https://godotengine.org/license), which has its own MIT license; its text is included in the release files.
